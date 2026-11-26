@@ -27,18 +27,18 @@ export default function TeacherCard({ t, distanceKm, initialFav = false }) {
   }
   const initials = t.full_name?.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <article className="card group flex flex-col overflow-hidden">
-      <div className="relative h-44 bg-gradient-to-br from-sky-100 to-lavender-100">
+    <article className="card group flex flex-col overflow-hidden hover:shadow-neon">
+      <div className="relative h-44 overflow-hidden bg-gradient-to-br from-sky-100 via-lavender-100 to-peach-100">
         {t.avatar_url ? (
-          <Image src={t.avatar_url} alt={t.full_name} fill className="object-cover" sizes="(max-width:768px) 100vw, 25vw" />
+          <Image src={t.avatar_url} alt={t.full_name} fill className="object-cover transition duration-700 group-hover:scale-110" sizes="(max-width:768px) 100vw, 25vw" />
         ) : (
           <div className="grid h-full place-items-center font-heading text-5xl font-extrabold text-navy-700/40">{initials}</div>
         )}
         {t.subjects?.[0] && (
-          <span className="absolute left-3 top-3 rounded-full bg-teal-500 px-3 py-1 text-xs font-bold text-white">{t.subjects[0]}</span>
+          <span className="absolute left-3 top-3 rounded-full border border-white/30 bg-navy-900/60 px-3 py-1 text-xs font-bold text-white backdrop-blur-md">{t.subjects[0]}</span>
         )}
         <button aria-label="Favorite" onClick={toggleFav}
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white shadow-card transition active:scale-90">
+          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/80 shadow-card backdrop-blur-md transition hover:scale-110 active:scale-90">
           {fav ? <HiHeart className="text-danger" size={18} /> : <HiOutlineHeart size={18} />}
         </button>
       </div>

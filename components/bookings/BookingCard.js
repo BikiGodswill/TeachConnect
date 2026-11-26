@@ -118,29 +118,51 @@ function DisputeForm({ b, onDone }) {
   );
 }
 
+const CATS = [['teaching_quality', 'Teaching quality'], ['communication', 'Communication'], ['punctuality', 'Punctuality'], ['professionalism', 'Professionalism']];
+const WORDS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
+
+function StarPicker({ value, onChange, size = 28, label }) {
+  const [hover, setHover] = useState(0);
+  const shown = hover || value;
+  return (
+    <div className="flex gap-1" role="radiogroup" aria-label={label} onMouseLeave={() => setHover(0)}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button type="button" key={n} onClick={() => onChange(n)} onMouseEnter={() => setHover(n)} aria-label={`${n} stars`} role="radio" aria-checked={n === value}
+          className={`transition duration-150 hover:-translate-y-0.5 hover:scale-125 active:scale-95 ${n <= shown ? 'text-brandyellow-500 drop-shadow' : 'text-ink-200'}`}><FaStar size={size} /></button>
+      ))}
+    </div>
+  );
+}
+
 function ReviewForm({ b, onDone }) {
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
+  const [cats, setCats] = useState({});
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
   async function submit(e) {
-    e.preventDefault(); setBusy(true);
+    e.preventDefault();
+    if (!rating) return toast.error('Please choose a star rating first.');
+    setBusy(true);
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
-    const { error } = await supabase.from('reviews').insert({ booking_id: b.id, reviewer_id: user.id, teacher_id: b.teacher_id, rating, comment: comment.trim() || null });
+    const { error } = await supabase.from('reviews').insert({ booking_id: b.id, reviewer_id: user.id, teacher_id: b.teacher_id, rating, ...cats, comment: comment.trim() || null });
     setBusy(false);
-    if (error) return toast.error(error.message.includes('duplicate') ? 'You already reviewed this lesson.' : 'Could not save your review.');
+    if (error) return toast.error(error.message.includes('duplicate') ? 'You already reviewed this lesson.' : 'Could not save your review. Only completed lessons can be reviewed.');
     toast.success('Thanks for your review!'); onDone();
   }
   return (
-    <form onSubmit={submit} className="mt-4 space-y-3 rounded-lg bg-sky-50 p-4">
-      <div className="flex gap-1" role="radiogroup" aria-label="Rating">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button type="button" key={n} onClick={() => setRating(n)} aria-label={`${n} stars`} role="radio" aria-checked={n === rating}
-            className={n <= rating ? 'text-brandyellow-500' : 'text-ink-200'}><FaStar size={26} /></button>
+    <form onSubmit={submit} className="mt-4 animate-fade-up space-y-4 rounded-xl border border-white/70 bg-gradient-to-br from-sky-50 to-lavender-50 p-5">
+      <div>
+        <p className="text-sm font-bold">How was your lesson with {b.teacher_name}?</p>
+        <div className="mt-2 flex items-center gap-3"><StarPicker value={rating} onChange={setRating} label="Overall rating" /><span className="text-sm font-semibold text-teal-600">{WORDS[rating]}</span></div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {CATS.map(([k, label]) => (
+          <div key={k}><p className="mb-1 text-xs font-semibold text-ink-600">{label}</p><StarPicker size={18} label={label} value={cats[k] || 0} onChange={(n) => setCats({ ...cats, [k]: n })} /></div>
         ))}
       </div>
-      <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} maxLength={1000} placeholder="Share your experience (optional)" className="w-full rounded-md border border-ink-200 p-3 text-sm" />
-      <button disabled={busy} className="btn-teal h-10 px-6 text-xs">Submit review</button>
+      <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={3} maxLength={1000} placeholder="Share your experience (optional)" className="w-full rounded-md border border-ink-200 bg-white/80 p-3 text-sm outline-none focus:border-teal-500" />
+      <button disabled={busy} className="btn-teal h-10 px-6 text-xs">{busy ? 'Sending…' : 'Submit review'}</button>
     </form>
   );
 }

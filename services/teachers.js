@@ -30,6 +30,7 @@ export async function searchTeachers(f = {}) {
     if (f.city) q = q.ilike('city', `%${String(f.city).replace(/[%_,()]/g, '').slice(0, 60)}%`);
     if (f.mode === 'ONLINE') q = q.eq('offers_online', true);
     if (f.mode === 'PHYSICAL') q = q.eq('offers_physical', true);
+    if (f.language) q = q.contains('languages', [String(f.language).trim().slice(0, 40)]);
     if (f.verified === '1') q = q.eq('is_verified', true);
     if (Number(f.minRating) > 0) q = q.gte('rating_avg', Number(f.minRating));
     if (Number(f.maxPrice) > 0) q = q.lte('hourly_rate', Number(f.maxPrice));
@@ -55,4 +56,18 @@ export async function getPlatformStats() {
     ]);
     return { teachers: teachers || 0, verified: verified || 0 };
   } catch { return { teachers: 0, verified: 0 }; }
+}
+
+// Real student reviews only (4-5 stars with a written comment). Returns [] when there are none.
+export async function getFeaturedReviews(limit = 6) {
+  try {
+    const db = createPublicClient();
+    const { data: reviews } = await db.from('review_cards').select('id,teacher_id,rating,comment,reviewer_first_name,reviewer_avatar_url,created_at')
+      .gte('rating', 4).not('comment', 'is', null).order('created_at', { ascending: false }).limit(limit * 2);
+    const list = (reviews || []).filter((r) => r.comment && r.comment.trim().length >= 15).slice(0, limit);
+    if (!list.length) return [];
+    const { data: t } = await db.from('teacher_cards').select('id,full_name').in('id', [...new Set(list.map((r) => r.teacher_id))]);
+    const names = Object.fromEntries((t || []).map((x) => [x.id, x.full_name]));
+    return list.map((r) => ({ ...r, teacher_name: names[r.teacher_id] || 'a teacher' }));
+  } catch { return []; }
 }

@@ -1,9 +1,9 @@
 // Plain GET form: works without client JS and keeps filters shareable in the URL.
 export default function FilterSidebar({ subjects = [], values = {} }) {
-  const field = 'mt-1 h-11 w-full rounded-md border border-ink-200 bg-white px-3 text-sm outline-none focus:border-teal-500';
+  const field = 'mt-1 h-11 w-full rounded-md border border-ink-200 bg-white/80 px-3 text-sm outline-none focus:border-teal-500';
   const label = 'block text-xs font-bold text-ink-600';
   return (
-    <form method="GET" action="/teachers" className="h-fit space-y-5 rounded-xl bg-white p-6 shadow-card lg:sticky lg:top-28">
+    <form method="GET" action="/teachers" className="h-fit space-y-5 glass rounded-xl p-6 lg:sticky lg:top-28">
       <h2 className="text-lg font-bold">Filters</h2>
       <label className={label}>Subject
         <select name="subject" defaultValue={values.subject || ''} className={field}>
@@ -13,6 +13,11 @@ export default function FilterSidebar({ subjects = [], values = {} }) {
       </label>
       <label className={label}>Location
         <input name="city" defaultValue={values.city || ''} placeholder="e.g. Buea" className={field} />
+      </label>
+      <label className={label}>Teaches in
+        <select name="language" defaultValue={values.language || ''} className={field}>
+          <option value="">Any language</option><option>English</option><option>French</option>
+        </select>
       </label>
       <label className={label}>Learning mode
         <select name="mode" defaultValue={values.mode || ''} className={field}>

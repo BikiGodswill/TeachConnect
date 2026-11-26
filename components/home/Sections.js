@@ -52,7 +52,7 @@ export function NearbyTeachers({ teachers }) {
 function EmptyState({ title, text, href, cta }) {
   return (
     <Reveal>
-      <div className="mt-12 rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center">
+      <div className="mt-12 glass rounded-xl border-dashed p-10 text-center">
         <h3 className="text-xl font-bold">{title}</h3>
         <p className="mt-2 text-ink-600">{text}</p>
         <Link href={href} className="btn-primary mt-6">{cta}</Link>
@@ -168,7 +168,7 @@ export function Resources() {
         <Reveal>
           <h2 className="section-title squiggle">Resources</h2>
           <div className="mt-10 flex flex-wrap gap-3">
-            {cats.map((c) => <span key={c} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold shadow-card">{c}</span>)}
+            {cats.map((c) => <span key={c} className="glass lift rounded-full px-5 py-2.5 text-sm font-semibold">{c}</span>)}
           </div>
           <p className="mt-8 text-ink-600">Study guides and exam tips are coming soon. <Link href="/resources" className="font-bold text-teal-600">Learn more</Link></p>
         </Reveal>

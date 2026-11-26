@@ -4,7 +4,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply bg-white text-navy-900 font-body antialiased; }
+  body { @apply bg-white text-navy-900 font-body antialiased; background-image: theme('backgroundImage.aurora'); background-attachment: fixed; }
   h1, h2, h3, h4 { @apply font-heading; }
   :focus-visible { @apply outline-none ring-2 ring-teal-500 ring-offset-2; }
   ::selection { @apply bg-teal-500 text-white; }
@@ -12,13 +12,23 @@
 
 @layer components {
   .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold transition duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60; }
-  .btn-primary { @apply btn bg-navy-gradient text-white shadow-card hover:-translate-y-0.5 hover:shadow-float; }
-  .btn-teal { @apply btn bg-brand-gradient text-white shadow-glow hover:-translate-y-0.5 hover:brightness-110; }
-  .btn-ghost { @apply btn border border-navy-900/20 bg-white/60 text-navy-900 backdrop-blur hover:border-teal-500 hover:bg-sky-50; }
-  .card { @apply rounded-lg bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-cardHover; }
+  .btn-primary { @apply btn shine bg-navy-gradient text-white shadow-card hover:-translate-y-1 hover:shadow-float; }
+  .btn-teal { @apply btn shine bg-brand-gradient bg-[length:200%_200%] text-white shadow-glow hover:-translate-y-1 hover:animate-gradient-x hover:brightness-110; }
+  .btn-ghost { @apply btn border border-navy-900/15 bg-white/50 text-navy-900 backdrop-blur-md hover:-translate-y-0.5 hover:border-teal-500 hover:bg-white/90; }
+  .card { @apply rounded-lg border border-white/70 bg-white/80 shadow-glass backdrop-blur-xl transition duration-300 will-change-transform hover:-translate-y-1.5 hover:shadow-cardHover; }
+  .glass { @apply border border-white/60 bg-glass-sheen shadow-glass backdrop-blur-xl; }
+  .glass-dark { @apply border border-white/10 bg-navy-900/70 text-white shadow-float backdrop-blur-xl; }
+  /* animated gradient outline: wrap content in .gradient-ring */
+  .gradient-ring { position: relative; border-radius: 20px; background: linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg,#1FA891,#2F7BFF,#A78BFA,#F472B6) border-box; border: 2px solid transparent; background-size: 100% 100%, 300% 300%; }
+  .lift { @apply transition duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-float; }
+  .shine { position: relative; overflow: hidden; }
+  .shine::after { content: ''; position: absolute; inset: 0; transform: translateX(-120%) skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); transition: transform 0.7s; }
+  .shine:hover::after { transform: translateX(120%) skewX(-20deg); }
+  .input { @apply h-12 w-full rounded-md border border-ink-200 bg-white/80 px-4 text-sm outline-none backdrop-blur transition focus:border-teal-500 focus:bg-white focus:shadow-[0_0_0_4px_rgba(31,168,145,0.15)]; }
   .section { @apply mx-auto max-w-7xl px-5 py-16 md:py-20; }
   .section-title { @apply relative inline-block text-3xl font-extrabold md:text-4xl; }
-  .gradient-text { @apply bg-brand-gradient bg-clip-text text-transparent; }
+  .gradient-text { @apply bg-sunset-gradient bg-clip-text text-transparent; background-image: linear-gradient(135deg,#1FA891,#2F7BFF 50%,#A78BFA); }
+  .scroll-fade { mask-image: linear-gradient(to bottom, #000 85%, transparent); }
   .skeleton { background: linear-gradient(90deg, #eef1f6 25%, #f8f9fc 37%, #eef1f6 63%); background-size: 800px 100%; @apply animate-shimmer; }
   /* hand-drawn yellow underline seen in both references */
   .squiggle::after {
@@ -31,3 +41,7 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* scrollbar + selection polish */
+* { scrollbar-width: thin; scrollbar-color: #c5cbe0 transparent; }
+@supports not (backdrop-filter: blur(1px)) { .card, .glass { background: #fff; } }

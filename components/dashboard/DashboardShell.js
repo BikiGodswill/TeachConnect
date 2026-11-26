@@ -22,13 +22,13 @@ export default function DashboardShell({ items, user, profileHref, children }) {
   }
 
   return (
-    <div className="min-h-screen bg-sky-50 lg:grid lg:grid-cols-[250px_1fr]">
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-ink-200 bg-white p-5 lg:flex">
+    <div className="min-h-screen bg-sky-50/70 lg:grid lg:grid-cols-[250px_1fr]">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-white/60 bg-white/70 p-5 shadow-glass backdrop-blur-xl lg:flex">
         <Logo />
         <nav className="mt-10 flex-1 space-y-1">
           {items.map(({ href, label, icon }) => { const Icon = iconOf(icon); return (
             <Link key={href} href={href}
-              className={`flex items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold transition ${active(href) ? 'bg-navy-900 text-white' : 'text-ink-600 hover:bg-sky-50'}`}>
+              className={`flex items-center gap-3 rounded-full px-4 py-3 text-sm font-semibold transition ${active(href) ? 'bg-navy-gradient text-white shadow-float' : 'text-ink-600 hover:translate-x-1 hover:bg-white/80 hover:text-navy-900'}`}>
               <Icon size={20} /> {label}
             </Link>
           ); })}
@@ -39,7 +39,7 @@ export default function DashboardShell({ items, user, profileHref, children }) {
       </aside>
 
       <div className="pb-24 lg:pb-0">
-        <header className="flex items-center justify-between border-b border-ink-200 bg-white px-5 py-4">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/60 bg-white/60 px-5 py-4 backdrop-blur-xl">
           <div className="lg:hidden"><Logo /></div>
           <div className="hidden items-center gap-3 lg:flex">
             {profileHref ? <Link href={profileHref} aria-label="My profile"><Avatar url={user.avatar_url} name={user.full_name} size={36} /></Link> : <Avatar url={user.avatar_url} name={user.full_name} size={36} />}
@@ -57,7 +57,7 @@ export default function DashboardShell({ items, user, profileHref, children }) {
       </div>
 
       {/* mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-ink-200 bg-white px-1 py-2 lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-white/60 bg-white/75 px-1 py-2 backdrop-blur-xl lg:hidden">
         {items.filter((i) => i.mobile !== false).slice(0, 5).map(({ href, label, icon }) => { const Icon = iconOf(icon); return (
           <Link key={href} href={href} className={`flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1 text-[11px] font-semibold ${active(href) ? 'text-teal-600' : 'text-ink-400'}`}>
             <Icon size={22} /> {label}

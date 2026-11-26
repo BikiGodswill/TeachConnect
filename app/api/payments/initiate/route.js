@@ -23,7 +23,7 @@ export async function POST(req) {
       paymentId: b.payment_id, amount: b.amount, currency: b.currency, returnUrl: `${origin}/payments/return?booking=${bookingId}`, email: user.email,
     });
     const admin = createAdminClient();
-    await admin.from('payments').update({ payment_status: 'PENDING', transaction_reference: checkout.reference, provider: process.env.PAYMENT_PROVIDER || 'mock' }).eq('id', b.payment_id);
+    await admin.from('payments').update({ payment_status: 'PENDING', transaction_reference: checkout.reference, provider: process.env.PAYMENT_PROVIDER || (process.env.FAPSHI_API_KEY ? 'fapshi' : 'mock') }).eq('id', b.payment_id);
     return NextResponse.json({ url: checkout.url });
   } catch (e) {
     return NextResponse.json({ error: e.message }, { status: 500 });

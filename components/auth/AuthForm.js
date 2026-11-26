@@ -64,9 +64,9 @@ export default function AuthForm({ mode }) {
     if (error) { setBusy(false); toast.error(friendlyError(error)); }
   }
 
-  const input = 'h-12 w-full rounded-md border border-ink-200 bg-white px-4 text-sm outline-none focus:border-teal-500';
+  const input = 'input';
   return (
-    <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-xl bg-white p-8 shadow-float">
+    <form onSubmit={submit} className="glass w-full max-w-md animate-fade-up space-y-4 rounded-xl p-8">
       <div>
         <h1 className="text-2xl font-extrabold">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
         <p className="mt-1 text-sm text-ink-600">{isSignup ? "Find a teacher, or start teaching — it's free to join." : 'Log in to continue your learning journey.'}</p>

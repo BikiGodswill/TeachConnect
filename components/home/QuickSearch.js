@@ -20,7 +20,7 @@ export default function QuickSearch({ subjects = [] }) {
 
   const field = 'h-14 w-full rounded-md bg-sky-50 px-4 text-sm font-medium outline-none ring-teal-500 focus:ring-2';
   return (
-    <form onSubmit={submit} className="relative z-10 mx-auto -mt-16 max-w-5xl rounded-xl bg-white p-5 shadow-float md:p-6">
+    <form onSubmit={submit} className="glass relative z-10 mx-auto -mt-16 max-w-5xl rounded-xl p-5 md:p-6">
       <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr_auto]">
         <label className="text-xs font-bold text-ink-600">What do you want to learn?
           <input list="subject-list" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Mathematics" className={`${field} mt-1`} />

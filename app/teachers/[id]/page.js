@@ -5,6 +5,8 @@ import { HiCheckBadge, HiMapPin, HiBriefcase, HiLanguage, HiVideoCamera } from '
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import Stars from '@/components/ui/Stars';
+import RatingSummary from '@/components/ui/RatingSummary';
+import ReviewList from '@/components/ui/ReviewList';
 import MessageButton from '@/components/teachers/MessageButton';
 import { createPublicClient } from '@/lib/supabase/server';
 
@@ -22,13 +24,14 @@ export default async function TeacherProfilePage({ params }) {
   const isUuid = /^[0-9a-f-]{36}$/i.test(params.id);
   if (!isUuid) notFound();
 
-  const [{ data: card }, { data: extra }, { data: quals }, { data: avail }, { data: reviews }, { data: packages }] = await Promise.all([
+  const [{ data: card }, { data: extra }, { data: quals }, { data: avail }, { data: reviews }, { data: packages }, { data: summary }] = await Promise.all([
     db.from('teacher_cards').select('*').eq('id', params.id).maybeSingle(),
     db.from('teacher_profiles').select('bio,methodology,intro_video_url,service_radius_km,completed_lessons,response_rate,completion_rate').eq('id', params.id).maybeSingle(),
     db.from('teacher_qualifications').select('id,title,institution,year').eq('teacher_id', params.id).order('year', { ascending: false }),
     db.from('teacher_availability').select('id,day_of_week,start_time,end_time').eq('teacher_id', params.id).order('day_of_week').order('start_time'),
     db.from('review_cards').select('*').eq('teacher_id', params.id).order('created_at', { ascending: false }).limit(20),
     db.from('lesson_packages').select('id,title,description,lessons_count,lesson_minutes,discount_percent').eq('teacher_id', params.id).eq('is_active', true).order('lessons_count'),
+    db.rpc('teacher_rating_summary', { p_teacher: params.id }),
   ]);
   if (!card) notFound();
 
@@ -113,16 +116,11 @@ export default async function TeacherProfilePage({ params }) {
                 ))}</ul>
               ) : <p className="text-ink-600">No availability set yet.</p>}
             </Block>
-            <Block title={`Reviews (${card.rating_count})`}>
-              {reviews?.length ? (
-                <ul className="space-y-5">{reviews.map((r) => (
-                  <li key={r.id} className="border-b border-ink-100 pb-5 last:border-0">
-                    <div className="flex items-center justify-between"><b>{r.reviewer_first_name}</b><Stars value={r.rating} /></div>
-                    {r.comment && <p className="mt-2 text-sm text-ink-600">{r.comment}</p>}
-                    {r.teacher_reply && <p className="mt-3 rounded-md bg-sky-50 p-3 text-sm"><b>Teacher reply:</b> {r.teacher_reply}</p>}
-                  </li>
-                ))}</ul>
-              ) : <p className="text-ink-600">No reviews yet.</p>}
+            <Block title={`Reviews & ratings (${card.rating_count})`}>
+              <div className="space-y-5">
+                <RatingSummary s={summary} />
+                <ReviewList reviews={reviews} />
+              </div>
             </Block>
           </div>
 
