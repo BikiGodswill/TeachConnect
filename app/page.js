@@ -39,7 +39,7 @@ export default async function HomePage() {
       <main>
         <Hero stats={stats} />
         <QuickSearch subjects={subjects} />
-        <TopTeachers teachers={teachers} />
+        {/* <TopTeachers teachers={teachers} /> */}
         <TrustStrip stats={stats} />
         <SubjectGrid subjects={subjects} />
         <HowItWorks />

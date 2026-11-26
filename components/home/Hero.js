@@ -50,8 +50,8 @@ export default function Hero({ stats }) {
             <Link href="/teachers" className="btn-teal px-8">
               Find a Teacher
             </Link>
-            <Link href="/request-tutor" className="btn-ghost px-8">
-              Request a Tutor
+            <Link href="/become-a-teacher" className="btn-ghost px-8">
+              Become a Tutor
             </Link>
           </div>
         </motion.div>
