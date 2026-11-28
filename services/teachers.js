@@ -12,6 +12,13 @@ export async function getSubjectsWithCounts() {
   } catch { return []; }
 }
 
+export async function getCategories() {
+  try {
+    const { data } = await createPublicClient().from('subject_categories').select('id,name,slug,icon').order('sort');
+    return data || [];
+  } catch { return []; }
+}
+
 export async function getTopTeachers(limit = 8) {
   try {
     const db = createPublicClient();
@@ -26,6 +33,7 @@ export async function searchTeachers(f = {}) {
   try {
     const db = createPublicClient();
     let q = db.from('teacher_cards').select('*', { count: 'exact' });
+    if (f.level) q = q.contains('levels', [String(f.level).slice(0, 20)]);
     if (f.subject) q = q.contains('subjects', [String(f.subject).slice(0, 80)]);
     if (f.city) q = q.ilike('city', `%${String(f.city).replace(/[%_,()]/g, '').slice(0, 60)}%`);
     if (f.mode === 'ONLINE') q = q.eq('offers_online', true);

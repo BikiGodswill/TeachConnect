@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { HiCheckBadge, HiMapPin, HiBriefcase, HiLanguage, HiVideoCamera } from 'react-icons/hi2';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
+import { levelLabel } from '@/lib/levels';
 import Stars from '@/components/ui/Stars';
 import RatingSummary from '@/components/ui/RatingSummary';
 import ReviewList from '@/components/ui/ReviewList';
@@ -59,6 +60,7 @@ export default async function TeacherProfilePage({ params }) {
                 {card.is_verified && <HiCheckBadge className="text-teal-500" size={30} title="Verified teacher" />}
               </h1>
               {card.headline && <p className="mt-2 max-w-2xl text-lg text-ink-600">{card.headline}</p>}
+              {card.levels?.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{card.levels.map((l) => <span key={l} className="rounded-full bg-teal-100 px-3 py-1 text-xs font-bold text-teal-600">{levelLabel(l)}</span>)}</div>}
               <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <span className="flex items-center gap-2"><Stars value={card.rating_avg} size={16} /> <b>{Number(card.rating_avg || 0).toFixed(1)}</b> ({card.rating_count} reviews)</span>
                 {card.city && <span className="flex items-center gap-1.5"><HiMapPin /> {card.city}</span>}

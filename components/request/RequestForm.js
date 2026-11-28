@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { HiCheckCircle } from 'react-icons/hi2';
 import { createClient } from '@/lib/supabase/client';
 import { friendlyError } from '@/lib/errors';
+import { LEVELS } from '@/lib/levels';
 
 export default function RequestForm({ subjects = [], defaults = {} }) {
   const [busy, setBusy] = useState(false);
@@ -38,7 +39,7 @@ export default function RequestForm({ subjects = [], defaults = {} }) {
           <input name="subject" required list="rq-subjects" placeholder="Subject (e.g. Mathematics)" className="input" />
           <datalist id="rq-subjects">{subjects.map((s) => <option key={s.id} value={s.name} />)}</datalist>
         </div>
-        <input name="level" placeholder="Level (e.g. Form 5, University)" className="input" />
+        <select name="level" className="input"><option value="">Level (any)</option>{LEVELS.map((l) => <option key={l.id} value={l.label}>{l.label}</option>)}</select>
         <input name="city" placeholder="City (for in-person lessons)" className="input" />
         <select name="mode" className="input"><option value="EITHER">Online or in person</option><option value="ONLINE">Online</option><option value="PHYSICAL">In person</option></select>
       </div>

@@ -32,8 +32,8 @@ export default function Hero({ stats }) {
           transition={{ duration: 0.6 }}
         >
           <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold">
-            <HiAcademicCap className="text-teal-500" /> Learn with the right
-            teacher
+            <HiAcademicCap className="text-teal-500" /> For every learner, every
+            level
           </span>
           <h1 className="mt-6 text-5xl font-extrabold leading-[1.05] md:text-6xl">
             Find the Right Teacher.
@@ -43,8 +43,8 @@ export default function Hero({ stats }) {
             </span>
           </h1>
           <p className="mt-8 max-w-lg text-lg text-ink-600">
-            Connect with qualified teachers for personalized online and
-            in-person learning.
+            Qualified teachers and tutors for every level: Success is Successful
+            by a successful successssor
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link href="/teachers" className="btn-teal px-8">

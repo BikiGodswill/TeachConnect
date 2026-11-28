@@ -4,6 +4,8 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { HiTrash } from 'react-icons/hi2';
 import { createClient } from '@/lib/supabase/client';
+import { LEVELS } from '@/lib/levels';
+import SubjectPicker from '@/components/profile/SubjectPicker';
 
 const input = 'mt-1 w-full rounded-md border border-ink-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal-500';
 const num = (v) => (v === '' || v == null ? null : Math.max(0, Math.round(Number(v))));
@@ -13,6 +15,8 @@ export default function TeacherProfileForm({ userId, user, tp, allSubjects, sele
   const supabase = createClient();
   const [busy, setBusy] = useState(false);
   const [subjects, setSubjects] = useState(new Set(selected));
+  const [catalog, setCatalog] = useState(allSubjects);
+  const [levels, setLevels] = useState(new Set(tp.levels || []));
   const [qlist, setQlist] = useState(quals);
   const [q, setQ] = useState({ title: '', institution: '', year: '' });
 
@@ -34,6 +38,7 @@ export default function TeacherProfileForm({ userId, user, tp, allSubjects, sele
         service_radius_km: num(f.get('service_radius_km')) ?? 10,
         languages: String(f.get('languages')).split(',').map((s) => s.trim()).filter(Boolean),
         hourly_rate: num(f.get('hourly_rate')), online_rate: num(f.get('online_rate')), physical_rate: num(f.get('physical_rate')),
+        levels: [...levels],
         offers_online: offersOnline, offers_physical: offersPhysical, is_listed: f.get('is_listed') === 'on',
       }).eq('id', userId),
     ]);
@@ -66,7 +71,7 @@ export default function TeacherProfileForm({ userId, user, tp, allSubjects, sele
           <label className="block text-xs font-bold text-ink-600">Full name<input name="full_name" required defaultValue={user.full_name} className={input} /></label>
           <label className="block text-xs font-bold text-ink-600">Phone<input name="phone" defaultValue={user.phone || ''} className={input} /></label>
         </div>
-        <label className="block text-xs font-bold text-ink-600">Headline<input name="headline" maxLength={120} defaultValue={tp.headline || ''} placeholder="e.g. GCE Maths & Physics teacher, 8 years experience" className={input} /></label>
+        <label className="block text-xs font-bold text-ink-600">Headline<input name="headline" maxLength={120} defaultValue={tp.headline || ''} placeholder="e.g. Engineering Maths lecturer · GCE Physics tutor, 8 years" className={input} /></label>
         <label className="block text-xs font-bold text-ink-600">About you<textarea name="bio" rows={4} defaultValue={tp.bio || ''} className={input} /></label>
         <label className="block text-xs font-bold text-ink-600">Teaching methodology<textarea name="methodology" rows={3} defaultValue={tp.methodology || ''} className={input} /></label>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -89,13 +94,19 @@ export default function TeacherProfileForm({ userId, user, tp, allSubjects, sele
           <label className="flex items-center gap-2"><input type="checkbox" name="is_listed" defaultChecked={tp.is_listed ?? true} className="accent-teal-500" /> Show me in search</label>
         </div>
 
-        <h3 className="pt-2 font-bold">Subjects you teach</h3>
-        <div className="flex flex-wrap gap-2">
-          {allSubjects.map((s) => (
-            <button type="button" key={s.id} onClick={() => toggle(s.id)} aria-pressed={subjects.has(s.id)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold ${subjects.has(s.id) ? 'border-teal-500 bg-teal-500 text-white' : 'border-ink-200'}`}>{s.name}</button>
+        <h3 className="pt-2 font-bold">Levels you teach</h3>
+        <p className="-mt-2 text-xs text-ink-600">Choose every level you are comfortable with. Students and parents can filter by level.</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {LEVELS.map((l) => (
+            <label key={l.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition ${levels.has(l.id) ? 'border-teal-500 bg-teal-100' : 'border-ink-200 bg-white/70 hover:border-teal-500'}`}>
+              <input type="checkbox" checked={levels.has(l.id)} onChange={() => setLevels((x) => { const n = new Set(x); n.has(l.id) ? n.delete(l.id) : n.add(l.id); return n; })} className="h-4 w-4 accent-teal-500" />
+              <span className="text-sm font-semibold">{l.label}<span className="block text-xs font-normal text-ink-600">{l.hint}</span></span>
+            </label>
           ))}
         </div>
+
+        <h3 className="pt-2 font-bold">Subjects you teach</h3>
+        <SubjectPicker subjects={catalog} value={subjects} onChange={setSubjects} onAdded={(s) => setCatalog((c) => [...c, s])} />
         <button disabled={busy} className="btn-teal disabled:opacity-60">{busy ? 'Saving…' : 'Save profile'}</button>
       </form>
 

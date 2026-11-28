@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { createClient } from '@/lib/supabase/client';
 import { HiHeart, HiOutlineHeart, HiCheckBadge, HiMapPin, HiBriefcase } from 'react-icons/hi2';
+import { levelLabel } from '@/lib/levels';
 import Stars from '@/components/ui/Stars';
 
 const fmt = (n, cur = 'XAF') => (n == null ? '—' : `${Number(n).toLocaleString('en-US')} ${cur === 'XAF' ? 'FCFA' : cur}`);
@@ -48,6 +49,7 @@ export default function TeacherCard({ t, distanceKm, initialFav = false }) {
           {t.is_verified && <HiCheckBadge className="text-teal-500" size={20} title="Verified teacher" />}
         </h3>
         {t.headline && <p className="mt-1 line-clamp-2 text-sm text-ink-600">{t.headline}</p>}
+        {t.levels?.length > 0 && <p className="mt-2 line-clamp-1 text-xs font-semibold text-teal-600">{t.levels.map(levelLabel).join(' · ')}</p>}
         <div className="mt-3 flex items-center gap-2 text-sm">
           <Stars value={t.rating_avg} />
           <span className="font-semibold">{Number(t.rating_avg || 0).toFixed(1)}</span>

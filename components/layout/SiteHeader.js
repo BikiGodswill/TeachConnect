@@ -7,8 +7,11 @@ import Logo from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/client";
 
 const links = [
-  { href: "/subjects", label: "Subjects" },
+  { href: "/", label: "Home" },
+  // { href: "/teachers", label: "Find Teachers" },
+  // { href: "/subjects", label: "Subjects" },
   { href: "/#how-it-works", label: "How It Works" },
+  // { href: "/request-tutor", label: "Request a Tutor" },
   // { href: "/become-a-teacher", label: "Become a Teacher" },
   { href: "/courses", label: "Courses" },
   { href: "/jobs", label: "Jobs" },
@@ -42,6 +45,9 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40">
+      {/* <div className="bg-navy-gradient bg-[length:200%_200%] animate-gradient-x px-4 py-2 text-center text-xs font-medium text-white">
+        Start your learning journey today — find the right teacher for you.
+      </div> */}
       <nav
         className={`border-b backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${scrolled ? "border-white/40 bg-white/70 shadow-glass" : "border-ink-200/60 bg-white/50"}`}
       >

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+import Link from 'next/link';
 import { HiCheck, HiArrowLeft } from 'react-icons/hi2';
 import { createClient } from '@/lib/supabase/client';
 import LocationPicker from '@/components/map/LocationPicker';
@@ -14,7 +15,7 @@ const fmt = (n, c) => `${Number(n).toLocaleString('en-US')} ${c === 'XAF' ? 'FCF
 const addDays = (s, n) => { const d = new Date(`${s}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const tile = (on) => `w-full rounded-lg border p-4 text-left transition ${on ? 'border-teal-500 bg-teal-100' : 'border-ink-200 bg-white hover:border-teal-500'}`;
 
-export default function BookingWizard({ teacher, subjects, availability, packages = [], kids = [], isParent = false, after = '/student/bookings' }) {
+export default function BookingWizard({ teacher, subjects, availability, packages = [], kids = [], isParent = false, guest = false, teacherId = '', after = '/student/bookings' }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState([]);
@@ -26,6 +27,8 @@ export default function BookingWizard({ teacher, subjects, availability, package
     repeat: 'ONCE', weeks: 4, packageId: '', childId: kids[0]?.id || '',
   });
   const [pin, setPin] = useState(null);
+  const [who, setWho] = useState({ name: '', email: '', phone: '', password: '', website: '' });
+  const [exists, setExists] = useState(false);
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
 
   useEffect(() => {
@@ -69,6 +72,13 @@ export default function BookingWizard({ teacher, subjects, availability, package
 
   async function submit() {
     setSaving(true);
+    if (guest) {
+      if (who.name.trim().length < 2 || !/^\S+@\S+\.\S{2,}$/.test(who.email.trim())) { setSaving(false); return toast.error('Please enter your name and a valid email.'); }
+      const g = await fetch('/api/auth/guest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(who) });
+      const gj = await g.json().catch(() => ({}));
+      if (!g.ok) { setSaving(false); setExists(!!gj.exists); return toast.error(gj.error || 'Could not continue. Please try again.'); }
+      toast.success(gj.generated ? 'We created your account. Use “Forgot password” on the login page any time to set a password.' : 'Account created.', { duration: 7000 });
+    }
     const res = await fetch('/api/bookings', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -210,6 +220,17 @@ export default function BookingWizard({ teacher, subjects, availability, package
                   <Row k="Payment" v={PAYMENT_METHODS.find((m) => m.value === f.method)?.label} />
                   <div className="flex justify-between border-t border-ink-200 pt-4 text-base"><dt className="font-bold">Total{count > 1 ? ` (${count} lessons)` : ''}</dt><dd className="font-extrabold text-teal-600">{price == null ? '—' : fmt(price, teacher.currency)}</dd></div>
                 </dl>
+                {guest && (
+                  <div className="mt-6 space-y-3 rounded-lg border border-teal-500/40 bg-teal-100/40 p-4">
+                    <p className="text-sm font-bold">Your details <span className="font-normal text-ink-600">(no password needed)</span></p>
+                    <input value={who.name} onChange={(e) => setWho({ ...who, name: e.target.value })} placeholder="Full name" autoComplete="name" className="input" />
+                    <input value={who.email} onChange={(e) => setWho({ ...who, email: e.target.value })} type="email" placeholder="Email (for confirmations)" autoComplete="email" className="input" />
+                    <input value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} type="tel" placeholder="Phone / WhatsApp (optional)" autoComplete="tel" className="input" />
+                    <input value={who.password} onChange={(e) => setWho({ ...who, password: e.target.value })} type="password" placeholder="Choose a password (optional)" autoComplete="new-password" className="input" />
+                    <input value={who.website} onChange={(e) => setWho({ ...who, website: e.target.value })} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                    <p className="text-xs text-ink-600">We create a free account so you can follow your lesson, pay and join the classroom. {exists && <Link href={`/login?next=/teachers/${teacherId}/book`} className="font-bold text-teal-600 underline">Already have an account? Log in</Link>}</p>
+                  </div>
+                )}
                 <p className="mt-4 text-xs text-ink-600">The final price is confirmed by our server. {count > 1 && 'Each lesson is accepted and paid separately. '}{f.method === 'TEACHER_CONNECT' && 'You pay after the teacher accepts.'}</p>
               </div>
             )}

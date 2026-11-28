@@ -20,7 +20,7 @@ export default async function TeachersPage({ searchParams }) {
       <SiteHeader />
       <main className="bg-gradient-to-b from-sky-50 to-white">
         <div className="mx-auto max-w-7xl px-5 py-10">
-          <h1 className="text-3xl font-extrabold md:text-4xl">Find a <span className="gradient-text">Teacher</span></h1>
+          <h1 className="text-3xl font-extrabold md:text-4xl">Find a <span className="gradient-text">Teacher</span> for any level</h1>
           {!error && <p className="mt-2 text-ink-600">{total} teacher{total === 1 ? '' : 's'} match your search.</p>}
           <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
             <FilterSidebar subjects={subjects} values={f} />

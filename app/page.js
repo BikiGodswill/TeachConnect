@@ -44,7 +44,7 @@ export default async function HomePage() {
         <SubjectGrid subjects={subjects} />
         <HowItWorks />
         <Classroom />
-        <NearbyTeachers teachers={teachers} />
+        {/* <NearbyTeachers teachers={teachers} /> */}
         <Testimonials reviews={reviews} />
         <TwoSidedCta />
         <FinalCta />

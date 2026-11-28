@@ -18,13 +18,15 @@ export default async function TeacherProfile() {
     db.from('verification_documents').select('id,doc_type,status,review_note,created_at').eq('teacher_id', user.id).order('created_at', { ascending: false }),
     db.from('users').select('phone').eq('id', user.id).maybeSingle(),
   ]);
+  const { data: questions } = await db.from('verification_questions').select('id,question,answer,answered_at,created_at').eq('teacher_id', user.id).order('created_at'); // empty until migration 019
+  const subjectList = allSubjects || (await db.from('subjects').select('id,name').order('name')).data || [];
   return (
     <div className="max-w-3xl space-y-8">
       <h1 className="text-3xl font-extrabold">Your teaching profile</h1>
       <ProfileHeader userId={user.id} name={profile?.full_name} url={profile?.avatar_url} />
-      <VerificationPanel userId={user.id} status={tp?.verification} docs={docs || []} />
+      <VerificationPanel userId={user.id} status={tp?.verification} docs={docs || []} questions={questions || []} />
       <BaseLocationCard has={!!base} />
-      <TeacherProfileForm userId={user.id} user={{ ...profile, phone: u?.phone }} tp={tp || {}} allSubjects={allSubjects || []}
+      <TeacherProfileForm userId={user.id} user={{ ...profile, phone: u?.phone }} tp={tp || {}} allSubjects={subjectList}
         selected={(mine || []).map((m) => m.subject_id)} quals={quals || []} />
       <EmailPrefToggle />
     </div>
