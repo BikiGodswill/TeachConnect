@@ -14,6 +14,8 @@ export default async function BookPage({ params }) {
   if (user && !['STUDENT', 'PARENT'].includes(profile?.role)) redirect(homeForRole(profile?.role));
 
   const db = createPublicClient();
+  const { data: feeRow } = await db.from('platform_settings').select('value').eq('key', 'service_fee').maybeSingle().then((r) => r, () => ({ data: null }));
+  const serviceFee = Number(feeRow?.value ?? 200) || 0;
   const isParent = profile?.role === 'PARENT';
   const [{ data: teacher }, { data: subs }, { data: avail }, { data: packages }, { data: kids }] = await Promise.all([
     db.from('teacher_cards').select('id,full_name,hourly_rate,online_rate,physical_rate,currency,offers_online,offers_physical,city').eq('id', params.id).maybeSingle(),
@@ -30,7 +32,7 @@ export default async function BookPage({ params }) {
       <SiteHeader />
       <main className="min-h-screen bg-sky-50 px-5 py-10">
         <BookingWizard teacher={teacher} subjects={subjects} availability={avail || []}
-          packages={packages || []} kids={kids || []} isParent={isParent} guest={guest} teacherId={params.id} after={isParent ? '/parent/bookings' : '/student/bookings'} />
+          packages={packages || []} kids={kids || []} isParent={isParent} guest={guest} serviceFee={serviceFee} teacherId={params.id} after={isParent ? '/parent/bookings' : '/student/bookings'} />
       </main>
     </>
   );

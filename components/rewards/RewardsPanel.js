@@ -14,7 +14,7 @@ export default async function RewardsPanel({ db, userId }) {
     <div className="max-w-2xl space-y-6">
       <div><h1 className="text-3xl font-extrabold">Rewards</h1><p className="mt-1 text-sm text-ink-600">You earn a small cashback after each in-app lesson is settled, and a bonus when a friend you invite pays for their first lesson.</p></div>
       <div className="card bg-brand-gradient p-6 text-white"><p className="text-xs font-bold uppercase opacity-80">Reward balance</p><p className="font-heading text-4xl font-extrabold">{money(acct?.balance || 0)}</p>
-        <p className="mt-2 text-xs opacity-80">Spending rewards on lessons is coming soon. Your balance is kept safe until then.</p></div>
+        <p className="mt-2 text-xs opacity-80">Your reward balance is kept safe on your account.</p></div>
       {ref && (
         <section className="card space-y-3 p-6">
           <h2 className="font-bold">Invite friends</h2>

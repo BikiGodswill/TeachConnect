@@ -62,6 +62,7 @@ export default function BookingCard({ b, viewer }) {
         <div className="text-right">
           <span className={`rounded-full px-3 py-1 text-xs font-bold ${BOOKING_TONE[b.status]}`}>{b.status.replace('_', ' ')}</span>
           <p className="mt-2 font-heading text-lg font-extrabold">{money(isTeacher && b.teacher_amount ? b.teacher_amount : b.price, b.currency)}</p>
+          {!isTeacher && b.payment_method === 'TEACHER_CONNECT' && Number(b.service_fee) > 0 && <p className="text-xs text-ink-600">+ {money(b.service_fee, b.currency)} service fee (non-refundable)</p>}
           {b.payment_status && <p className="text-xs text-ink-600">{PAYMENT_LABEL[b.payment_status]}</p>}
         </div>
       </div>
@@ -81,7 +82,7 @@ export default function BookingCard({ b, viewer }) {
         {isTeacher && b.status === 'IN_PROGRESS' && b.lesson_type === 'ONLINE' && <Btn onClick={() => status('complete')}>Complete lesson</Btn>}
 
         {/* student actions */}
-        {!isTeacher && b.status === 'ACCEPTED' && b.payment_method === 'TEACHER_CONNECT' && b.payment_status === 'UNPAID' && <Btn kind="teal" onClick={pay}>Pay {money(b.price, b.currency)}</Btn>}
+        {!isTeacher && b.status === 'ACCEPTED' && b.payment_method === 'TEACHER_CONNECT' && b.payment_status === 'UNPAID' && <Btn kind="teal" onClick={pay}>Pay {money(Number(b.price) + Number(b.service_fee || 0), b.currency)}</Btn>}
         {!isTeacher && ['REQUESTED', 'ACCEPTED', 'CONFIRMED'].includes(b.status) && <Btn kind="ghost" onClick={() => confirm('Cancel this booking?') && status('cancel')}>Cancel</Btn>}
         {!isTeacher && b.status === 'COMPLETED' && inWindow && <Btn kind="ghost" onClick={() => setPanel(panel === 'dispute' ? null : 'dispute')}>Report a problem</Btn>}
         {!isTeacher && b.status === 'COMPLETED' && !b.review_id && <Btn onClick={() => setPanel(panel === 'review' ? null : 'review')}>Leave a review</Btn>}

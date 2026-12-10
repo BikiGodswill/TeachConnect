@@ -1,6 +1,7 @@
 import './globals.css';
 import { Plus_Jakarta_Sans, Inter } from 'next/font/google';
 import AppProviders from '@/providers/AppProviders';
+import SupportButton from '@/components/layout/SupportButton';
 
 const heading = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-heading' });
 const body = Inter({ subsets: ['latin'], variable: '--font-body' });
@@ -13,7 +14,8 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${heading.variable} ${body.variable}`}>
-      <body><AppProviders>{children}</AppProviders></body>
+      <body><AppProviders>{children}</AppProviders>
+        <SupportButton /></body>
     </html>
   );
 }

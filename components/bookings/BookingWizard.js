@@ -15,7 +15,7 @@ const fmt = (n, c) => `${Number(n).toLocaleString('en-US')} ${c === 'XAF' ? 'FCF
 const addDays = (s, n) => { const d = new Date(`${s}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const tile = (on) => `w-full rounded-lg border p-4 text-left transition ${on ? 'border-teal-500 bg-teal-100' : 'border-ink-200 bg-white hover:border-teal-500'}`;
 
-export default function BookingWizard({ teacher, subjects, availability, packages = [], kids = [], isParent = false, guest = false, teacherId = '', after = '/student/bookings' }) {
+export default function BookingWizard({ teacher, subjects, availability, packages = [], kids = [], isParent = false, guest = false, serviceFee = 200, teacherId = '', after = '/student/bookings' }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState([]);
@@ -45,6 +45,8 @@ export default function BookingWizard({ teacher, subjects, availability, package
   const dates = f.date ? Array.from({ length: count }, (_, i) => addDays(f.date, i * 7)) : [];
   const one = priceFor(rate, f.duration);
   const price = one == null ? null : Math.round(one * (100 - discount) / 100) * count;
+  const online = f.method === 'TEACHER_CONNECT';
+  const fee = online ? serviceFee * count : 0;
   const subjectName = subjects.find((s) => s.id === f.subjectId)?.name;
   const today = new Date().toISOString().slice(0, 10);
 
@@ -218,7 +220,8 @@ export default function BookingWizard({ teacher, subjects, availability, package
                   <Row k="Duration" v={`${f.duration} minutes`} />
                   {f.mode === 'PHYSICAL' && <Row k="Location" v={f.location} />}
                   <Row k="Payment" v={PAYMENT_METHODS.find((m) => m.value === f.method)?.label} />
-                  <div className="flex justify-between border-t border-ink-200 pt-4 text-base"><dt className="font-bold">Total{count > 1 ? ` (${count} lessons)` : ''}</dt><dd className="font-extrabold text-teal-600">{price == null ? '—' : fmt(price, teacher.currency)}</dd></div>
+                  {online && fee > 0 && price != null && <Row k={`Service fee (${fmt(serviceFee, teacher.currency)} per lesson, non-refundable)`} v={fmt(fee, teacher.currency)} />}
+                  <div className="flex justify-between border-t border-ink-200 pt-4 text-base"><dt className="font-bold">Total{count > 1 ? ` (${count} lessons)` : ''}</dt><dd className="font-extrabold text-teal-600">{price == null ? '—' : fmt(price + fee, teacher.currency)}</dd></div>
                 </dl>
                 {guest && (
                   <div className="mt-6 space-y-3 rounded-lg border border-teal-500/40 bg-teal-100/40 p-4">
