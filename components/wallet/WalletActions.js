@@ -11,6 +11,7 @@ export default function WalletActions({ available, preference, teacherId }) {
   const router = useRouter();
   const [pref, setPref] = useState(preference);
   const [busy, setBusy] = useState(false);
+  const [type, setType] = useState('MOBILE_MONEY');
 
   async function savePref(value) {
     setPref(value);
@@ -25,12 +26,13 @@ export default function WalletActions({ available, preference, teacherId }) {
     setBusy(true);
     const res = await fetch('/api/wallet/withdraw', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: Number(f.get('amount')), destinationType: f.get('type'), destinationRef: f.get('ref') }),
+      body: JSON.stringify({ amount: Number(f.get('amount')), destinationType: type, destinationRef: f.get('ref'), network: f.get('network') }),
     });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return toast.error(json.error || 'Withdrawal failed.');
-    toast.success('Withdrawal requested.'); e.target.reset(); router.refresh();
+    toast.success(json.state === 'PROCESSING' ? 'Sent! The money should reach your phone within a few minutes.' : 'Withdrawal received. We will send it shortly.');
+    e.target.reset(); router.refresh();
   }
 
   return (
@@ -40,9 +42,16 @@ export default function WalletActions({ available, preference, teacherId }) {
         <p className="text-xs text-ink-600">Available now: <b>{available.toLocaleString('en-US')} FCFA</b></p>
         <label className="block text-xs font-bold text-ink-600">Amount (FCFA)<input name="amount" type="number" min="1" max={available} required className={input} /></label>
         <label className="block text-xs font-bold text-ink-600">Destination
-          <select name="type" className={input}><option value="MOBILE_MONEY">Mobile Money</option><option value="BANK">Bank account</option></select>
+          <select value={type} onChange={(e) => setType(e.target.value)} className={input}><option value="MOBILE_MONEY">Mobile Money (sent automatically)</option><option value="BANK">Bank account (processed by our team)</option></select>
         </label>
-        <label className="block text-xs font-bold text-ink-600">Phone number / account<input name="ref" required minLength={6} maxLength={40} className={input} /></label>
+        {type === 'MOBILE_MONEY' && (
+          <label className="block text-xs font-bold text-ink-600">Network
+            <select name="network" required className={input}><option value="MTN">MTN MoMo</option><option value="ORANGE">Orange Money</option></select>
+          </label>
+        )}
+        <label className="block text-xs font-bold text-ink-600">{type === 'MOBILE_MONEY' ? 'Mobile money number (e.g. 677 12 34 56)' : 'Bank account'}
+          <input name="ref" required minLength={6} maxLength={40} inputMode={type === 'MOBILE_MONEY' ? 'tel' : 'text'} className={input} />
+        </label>
         <button disabled={busy || available <= 0} className="btn-teal w-full disabled:opacity-50">{busy ? 'Requesting…' : 'Request withdrawal'}</button>
       </form>
       <div className="card p-6">

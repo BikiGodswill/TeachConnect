@@ -1,6 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 import RpcForm from '@/components/forms/RpcForm';
+import DeleteAccount from '@/components/forms/DeleteAccount';
 
 export const metadata = { title: 'School profile — Teacher Connect' };
 
@@ -16,6 +17,7 @@ export default async function SchoolProfile() {
         { name: 'p_city', label: 'City', max: 80, default: s?.city },
         { name: 'p_description', label: 'About the school', type: 'textarea', max: 1500, default: s?.description },
       ]} />
+      <DeleteAccount />
     </div>
   );
 }

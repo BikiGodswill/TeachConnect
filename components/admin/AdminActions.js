@@ -60,13 +60,25 @@ export function DisputeActions({ disputeId, amount }) {
   );
 }
 
-export function WithdrawalActions({ id }) {
+export function WithdrawalActions({ id, status, hasRef, auto, mobile }) {
   const { busy, run } = useAction();
   const [ref, setRef] = useState('');
+  // A payout that Fapshi already has must not be marked paid by hand (risk of paying twice): only re-check it.
+  if (status === 'PROCESSING' && hasRef) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-xs text-ink-600">Sent to Fapshi. It settles by itself when Fapshi confirms.</p>
+        <button disabled={busy} onClick={() => run(() => post('/api/admin/withdrawals', { id, action: 'check' }), 'Checked with Fapshi')} className="btn-ghost h-10 px-5 text-xs">Check status now</button>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap items-center gap-3">
+      {auto && mobile && status === 'REQUESTED' && (
+        <button disabled={busy} onClick={() => run(() => post('/api/admin/withdrawals', { id, action: 'send' }), 'Payout sent to Fapshi')} className="btn-teal h-10 px-5 text-xs">Send via Fapshi</button>
+      )}
       <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Payout reference" className="h-10 rounded-md border border-ink-200 px-3 text-sm" />
-      <button disabled={busy} onClick={() => run(() => post('/api/admin/withdrawals', { id, paid: true, reference: ref }), 'Marked as paid')} className="btn-teal h-10 px-5 text-xs">Mark paid</button>
+      <button disabled={busy} onClick={() => confirm('Only do this if you already sent the money yourself. Mark as paid?') && run(() => post('/api/admin/withdrawals', { id, paid: true, reference: ref }), 'Marked as paid')} className="btn-ghost h-10 px-5 text-xs">Mark paid (sent manually)</button>
       <button disabled={busy} onClick={() => confirm('Return the funds to the teacher?') && run(() => post('/api/admin/withdrawals', { id, paid: false }), 'Funds returned')} className="btn-ghost h-10 px-5 text-xs">Payout failed</button>
     </div>
   );

@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { renderEmail } from '@/lib/email/template';
 import { sendEmail, emailConfigured } from '@/lib/email/send';
+import { syncProcessingPayouts } from '@/lib/payments/payout';
+import { track } from '@/lib/analytics';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -19,8 +21,11 @@ function authorised(req) {
 
 async function run(req) {
   if (!authorised(req)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-  if (!emailConfigured()) return NextResponse.json({ error: 'E-mail is not configured (RESEND_API_KEY / EMAIL_FROM).' }, { status: 503 });
   const db = createAdminClient();
+  // Same scheduled call also settles teacher payouts that are waiting on Fapshi.
+  let payouts = 0;
+  try { payouts = await syncProcessingPayouts(db); } catch { /* retried next minute */ }
+  if (!emailConfigured()) return NextResponse.json({ error: 'E-mail is not configured (RESEND_API_KEY / EMAIL_FROM).', payouts }, { status: 503 });
   let sent = 0, failed = 0;
   for (let round = 0; round < 4; round++) {
     const { data: rows, error } = await db.rpc('claim_emails', { p_limit: 25 });
@@ -31,14 +36,16 @@ async function run(req) {
         await sendEmail({ to: r.email, ...renderEmail({ name: r.full_name, subject: r.subject, body: r.body, type: r.type, data: r.data }) });
         await db.rpc('finish_email', { p_id: r.id, p_ok: true });
         sent++;
+        await track('email_sent', r.user_id, { type: r.type });
       } catch (e) {
         await db.rpc('finish_email', { p_id: r.id, p_ok: false, p_error: String(e.message || e) });
         failed++;
+        await track('email_failed', r.user_id, { type: r.type });
       }
     }
   }
   await db.rpc('drop_unaddressable_emails');
-  return NextResponse.json({ ok: true, sent, failed });
+  return NextResponse.json({ ok: true, sent, failed, payouts });
 }
 
 export const POST = run;

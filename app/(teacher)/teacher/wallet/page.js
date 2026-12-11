@@ -1,6 +1,11 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { money, fmtDateTime } from '@/lib/format';
 import WalletActions from '@/components/wallet/WalletActions';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { syncProcessingPayouts } from '@/lib/payments/payout';
+
+export const dynamic = 'force-dynamic';
+const WD = { REQUESTED: ['Received', 'text-ink-600'], PROCESSING: ['Sending…', 'text-brandyellow-500'], PAID: ['Paid', 'text-success'], FAILED: ['Failed — money returned', 'text-danger'], CANCELLED: ['Cancelled', 'text-ink-400'] };
 
 export const metadata = { title: 'Wallet — Teacher Connect' };
 
@@ -8,6 +13,8 @@ const TX_LABEL = { LESSON_PAYMENT: 'Lesson payment', PLATFORM_COMMISSION: 'Platf
 
 export default async function WalletPage() {
   const { db, user } = await getSessionUser();
+  // pick up the result of any payout Fapshi has finished since the last visit
+  try { await syncProcessingPayouts(createAdminClient(), user.id); } catch { /* shown as 'Sending…' until the next check */ }
   const { data: w } = await db.from('wallets').select('*').eq('teacher_id', user.id).maybeSingle();
   const { data: pref } = await db.from('payout_preferences').select('preference').eq('teacher_id', user.id).maybeSingle();
   const [{ data: txs }, { data: wds }] = await Promise.all([
@@ -50,7 +57,7 @@ export default async function WalletPage() {
         <section>
           <h2 className="mb-4 text-lg font-bold">Withdrawals</h2>
           <div className="space-y-3">{wds.map((d) => (
-            <div key={d.id} className="card flex items-center justify-between p-4"><span>{money(d.amount)} → {d.destination_ref}</span><span className="text-sm font-bold">{d.status}</span></div>
+            <div key={d.id} className="card flex items-center justify-between p-4"><span>{money(d.amount)} → {d.destination_ref}</span><span className={`text-sm font-bold ${(WD[d.status] || [])[1] || ''}`}>{(WD[d.status] || [d.status])[0]}</span></div>
           ))}</div>
         </section>
       )}

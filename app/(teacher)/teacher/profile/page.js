@@ -3,6 +3,7 @@ import TeacherProfileForm from '@/components/profile/TeacherProfileForm';
 import BaseLocationCard from '@/components/profile/BaseLocationCard';
 import VerificationPanel from '@/components/profile/VerificationPanel';
 import EmailPrefToggle from '@/components/forms/EmailPrefToggle';
+import DeleteAccount from '@/components/forms/DeleteAccount';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 
 export const metadata = { title: 'Profile — Teacher Connect' };
@@ -29,6 +30,7 @@ export default async function TeacherProfile() {
       <TeacherProfileForm userId={user.id} user={{ ...profile, phone: u?.phone }} tp={tp || {}} allSubjects={subjectList}
         selected={(mine || []).map((m) => m.subject_id)} quals={quals || []} />
       <EmailPrefToggle />
+      <DeleteAccount />
     </div>
   );
 }
