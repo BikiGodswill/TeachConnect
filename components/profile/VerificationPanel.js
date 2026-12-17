@@ -8,14 +8,29 @@ import { createClient } from '@/lib/supabase/client';
 
 const TYPES = [['INTRO_VIDEO', 'Introduction video'], ['NATIONAL_ID', 'National ID'], ['PASSPORT', 'Passport'], ['ACADEMIC_CERT', 'Academic certificate'], ['PROFESSIONAL_CERT', 'Professional certificate'], ['OTHER', 'Other']];
 const STATUS_COPY = {
-  NOT_SUBMITTED: 'Upload an ID, at least one certificate and a short video of yourself, then submit for review.',
+  NOT_SUBMITTED: 'Upload an ID and at least one certificate, then submit for review. An intro video (up to 10 minutes) is optional but helps students trust you.',
   PENDING: 'Submitted. Our team will start reviewing soon.',
   UNDER_REVIEW: 'Our team is reviewing your documents.',
   VERIFIED: 'You are verified. Students see your badge.',
   REJECTED: 'Your documents were not accepted. Upload new ones and resubmit.',
 };
 const MAX = 8 * 1024 * 1024;
-const MAX_VIDEO = 50 * 1024 * 1024;
+const MAX_VIDEO = 300 * 1024 * 1024;
+const MAX_VIDEO_SECONDS = 10 * 60;
+
+// Reads the length of a video in the browser. Resolves null if the browser cannot read it (the size limit still protects us).
+function videoSeconds(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    const done = (n) => { URL.revokeObjectURL(url); resolve(n); };
+    const t = setTimeout(() => done(null), 8000);
+    v.preload = 'metadata';
+    v.onloadedmetadata = () => { clearTimeout(t); done(Number.isFinite(v.duration) ? v.duration : null); };
+    v.onerror = () => { clearTimeout(t); done(null); };
+    v.src = url;
+  });
+}
 
 export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', docs, questions = [] }) {
   const router = useRouter();
@@ -39,7 +54,9 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
     const file = e.target.files?.[0]; e.target.value = '';
     if (!file) return;
     if (!/^video\//.test(file.type)) return toast.error('Please choose or record a video.');
-    if (file.size > MAX_VIDEO) return toast.error('The video is too large (max 50 MB). Record about 1 minute, or lower the video quality.');
+    if (file.size > MAX_VIDEO) return toast.error('The video is too large (max 300 MB). Record in 720p / standard quality, or make it shorter.');
+    const secs = await videoSeconds(file);
+    if (secs && secs > MAX_VIDEO_SECONDS + 5) return toast.error(`Your video is ${Math.ceil(secs / 60)} minutes long. The maximum is 10 minutes.`);
     return save(file, 'INTRO_VIDEO');
   }
 
@@ -47,8 +64,11 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
     setBusy(true);
     const supabase = createClient();
     const path = `${userId}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
+    const big = file.size > 10 * 1024 * 1024;
+    const wait = big ? toast.loading('Uploading your video. This can take a few minutes. Please keep this page open…') : null;
     const up = await supabase.storage.from('verification-docs').upload(path, file);
-    if (up.error) { setBusy(false); return toast.error('Upload failed.'); }
+    if (wait) toast.dismiss(wait);
+    if (up.error) { setBusy(false); return toast.error(/size|large|exceed/i.test(up.error.message || '') ? 'The file is too large for our server. Make the video shorter or lower the quality.' : 'Upload failed. Check your internet connection and try again.'); }
     const { error } = await supabase.from('verification_documents').insert({ teacher_id: userId, doc_type: docType, storage_path: path, status: 'PENDING' });
     setBusy(false);
     if (error) return toast.error('Could not record the document.');
@@ -57,7 +77,7 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
 
   async function submit() {
     // Say exactly what is missing instead of a silent, greyed-out button.
-    const missing = [!hasId && 'your ID or passport', !hasCert && 'a certificate', !hasVideo && 'your intro video'].filter(Boolean);
+    const missing = [!hasId && 'your ID or passport', !hasCert && 'a certificate'].filter(Boolean);
     if (missing.length) return toast.error(`Please add ${missing.join(', ')} first.`);
     setBusy(true);
     const { error } = await createClient().rpc('submit_verification');
@@ -84,7 +104,7 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
       )}
       {!locked && (
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold">
-          {[['ID or passport', hasId], ['Certificate', hasCert], ['Intro video', hasVideo]].map(([l, ok]) => (
+          {[['ID or passport', hasId], ['Certificate', hasCert], ['Intro video (optional)', hasVideo]].map(([l, ok]) => (
             <li key={l} className={ok ? 'text-success' : 'text-ink-400'}>{ok ? '✓' : '○'} {l}</li>
           ))}
         </ul>
@@ -96,7 +116,7 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
         </div>
       )}
       {!locked && !hasVideo && (
-        <p className="mt-4 rounded-md bg-sky-50 p-3 text-xs text-ink-600"><b>Intro video (required):</b> record about 1 minute. Say who you are, what you teach, your experience and how you teach. On a phone, the button opens your camera. Keep it under 50 MB.</p>
+        <p className="mt-4 rounded-md bg-sky-50 p-3 text-xs text-ink-600"><b>Intro video (optional, up to 10 minutes):</b> say who you are, what you teach, your experience and how you teach. You can even teach a short example lesson. On a phone, the button opens your camera. Tip: record in standard (720p) quality and use Wi-Fi to upload. Maximum 300 MB.</p>
       )}
       <QA questions={questions} />
       {docs.length > 0 && (
