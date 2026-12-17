@@ -22,6 +22,9 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
   const [type, setType] = useState('NATIONAL_ID');
   const [busy, setBusy] = useState(false);
   const hasVideo = docs.some((d) => d.doc_type === 'INTRO_VIDEO');
+  const hasId = docs.some((d) => ['NATIONAL_ID', 'PASSPORT'].includes(d.doc_type));
+  const hasCert = docs.some((d) => ['ACADEMIC_CERT', 'PROFESSIONAL_CERT'].includes(d.doc_type));
+  const [done, setDone] = useState(false);
   const locked = ['PENDING', 'UNDER_REVIEW', 'VERIFIED'].includes(status);
 
   async function upload(e) {
@@ -53,11 +56,16 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
   }
 
   async function submit() {
+    // Say exactly what is missing instead of a silent, greyed-out button.
+    const missing = [!hasId && 'your ID or passport', !hasCert && 'a certificate', !hasVideo && 'your intro video'].filter(Boolean);
+    if (missing.length) return toast.error(`Please add ${missing.join(', ')} first.`);
     setBusy(true);
     const { error } = await createClient().rpc('submit_verification');
     setBusy(false);
     if (error) return toast.error(friendlyError(error));
-    toast.success('Submitted for review.'); router.refresh();
+    setDone(true);
+    toast.success('Submitted for review! We will e-mail you the result.', { duration: 6000 });
+    router.refresh();
   }
 
   return (
@@ -71,7 +79,20 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
           <label className={`btn-teal h-11 cursor-pointer px-5 text-xs ${busy ? 'opacity-50' : ''}`}>{hasVideo ? 'Replace intro video' : 'Add intro video'}<input type="file" accept="video/*" capture="user" className="hidden" onChange={uploadVideo} disabled={busy} /></label>
           <select value={type} onChange={(e) => setType(e.target.value)} className="h-11 rounded-md border border-ink-200 bg-white px-3 text-sm">{TYPES.filter(([v]) => v !== 'INTRO_VIDEO').map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           <label className={`btn-ghost h-11 cursor-pointer px-5 text-xs ${busy ? 'opacity-50' : ''}`}>Upload document<input type="file" accept="image/*,application/pdf" className="hidden" onChange={upload} disabled={busy} /></label>
-          <button onClick={submit} disabled={busy || !docs.length || !hasVideo} className="btn-teal h-11 px-6 text-xs disabled:opacity-50">Submit for review</button>
+          <button type="button" onClick={submit} disabled={busy} className="btn-teal h-11 px-6 text-xs disabled:opacity-50">{busy ? 'Please wait…' : 'Submit for review'}</button>
+        </div>
+      )}
+      {!locked && (
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold">
+          {[['ID or passport', hasId], ['Certificate', hasCert], ['Intro video', hasVideo]].map(([l, ok]) => (
+            <li key={l} className={ok ? 'text-success' : 'text-ink-400'}>{ok ? '✓' : '○'} {l}</li>
+          ))}
+        </ul>
+      )}
+      {(done || status === 'PENDING') && (
+        <div className="mt-4 rounded-lg border border-teal-200 bg-teal-100/60 p-4 text-sm">
+          <p className="font-bold text-teal-600">✓ Submitted for review</p>
+          <p className="mt-1 text-ink-600">Thank you! Our team will review your documents and video. We may ask you a question here. You will get an e-mail as soon as there is a result.</p>
         </div>
       )}
       {!locked && !hasVideo && (
