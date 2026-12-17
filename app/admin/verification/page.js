@@ -19,7 +19,7 @@ export default async function VerificationQueue() {
   ]);
   if (e1 || e2) console.error('[admin/verification]', e1 || e2);
   const queryError = e1 || e2;
-  const { data: qs } = await db.from('verification_questions').select('id,teacher_id,question,answer,answered_at,created_at').order('created_at'); // empty until migration 019
+  const { data: qs } = await db.from('verification_questions').select('id,teacher_id,question,answer,answered_at,created_at,question_file,question_file_name,answer_file,answer_file_name').order('created_at'); // empty until migration 019
   const { data: ov } = await db.rpc('admin_overview');
   const counted = Number((Array.isArray(ov) ? ov[0] : ov)?.pending_verifications || 0);
   const ids = [...new Set([...(waiting || []).map((t) => t.id), ...(docsAll || []).map((d) => d.teacher_id)])];

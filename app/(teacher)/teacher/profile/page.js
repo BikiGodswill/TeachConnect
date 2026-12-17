@@ -19,7 +19,7 @@ export default async function TeacherProfile() {
     db.from('verification_documents').select('id,doc_type,status,review_note,created_at').eq('teacher_id', user.id).order('created_at', { ascending: false }),
     db.from('users').select('phone').eq('id', user.id).maybeSingle(),
   ]);
-  const { data: questions } = await db.from('verification_questions').select('id,question,answer,answered_at,created_at').eq('teacher_id', user.id).order('created_at'); // empty until migration 019
+  const { data: questions } = await db.from('verification_questions').select('id,question,answer,answered_at,created_at,question_file,question_file_name,answer_file,answer_file_name').eq('teacher_id', user.id).order('created_at'); // empty until migration 019
   const subjectList = allSubjects || (await db.from('subjects').select('id,name').order('name')).data || [];
   return (
     <div className="max-w-3xl space-y-8">

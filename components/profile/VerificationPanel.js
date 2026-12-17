@@ -136,26 +136,56 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
 function QA({ questions }) {
   const router = useRouter();
   const [text, setText] = useState({});
+  const [files, setFiles] = useState({});
   const [busy, setBusy] = useState('');
   if (!questions.length) return null;
+  function pick(id, e) {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return toast.error('Please choose a PDF file.');
+    if (f.size > MAX) return toast.error('The PDF must be under 8 MB.');
+    setFiles({ ...files, [id]: f });
+  }
   async function send(id) {
     setBusy(id);
-    const { error } = await createClient().rpc('answer_verification_question', { p_id: id, p_answer: text[id] || '' });
+    const supabase = createClient();
+    const f = files[id];
+    let path = null;
+    if (f) {
+      const { data: { user } } = await supabase.auth.getUser();
+      path = `${user.id}/answers/${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`;
+      const up = await supabase.storage.from('verification-docs').upload(path, f, { contentType: 'application/pdf' });
+      if (up.error) { setBusy(''); return toast.error('Could not upload the PDF. Try again.'); }
+    }
+    const { error } = await supabase.rpc('answer_verification_question', { p_id: id, p_answer: (text[id] || '').trim() || null, p_file_path: path, p_file_name: f?.name || null });
     setBusy('');
     if (error) return toast.error(friendlyError(error));
     toast.success('Answer sent.'); router.refresh();
   }
   const open = questions.filter((q) => !q.answered_at).length;
+  const link = (id, kind, name, label) => (
+    <a href={`/api/verification/file?q=${id}&kind=${kind}`} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-teal-600 hover:underline">📄 {label}{name ? ` · ${name}` : ''}</a>
+  );
   return (
     <div className="mt-5 space-y-3">
       <h3 className="font-bold">Questions from our team {open > 0 && <span className="ml-2 rounded-full bg-brandyellow-400 px-2 py-0.5 text-xs">{open} to answer</span>}</h3>
       {questions.map((q) => (
         <div key={q.id} className="rounded-lg border border-ink-200 bg-white/70 p-4 text-sm">
-          <p className="font-semibold">{q.question}</p>
-          {q.answered_at ? <p className="mt-2 rounded-md bg-teal-100/60 p-3 text-ink-600"><b>Your answer:</b> {q.answer}</p> : (
+          <p className="font-semibold">{q.question || 'Please read the attached PDF and answer.'}</p>
+          {q.question_file && <div>{link(q.id, 'question', q.question_file_name, 'Open the question (PDF)')}</div>}
+          {q.answered_at ? (
+            <div className="mt-2 rounded-md bg-teal-100/60 p-3 text-ink-600">
+              {q.answer && <p><b>Your answer:</b> {q.answer}</p>}
+              {q.answer_file && <div>{link(q.id, 'answer', q.answer_file_name, 'Your answer (PDF)')}</div>}
+            </div>
+          ) : (
             <div className="mt-3 space-y-2">
-              <textarea rows={3} maxLength={3000} value={text[q.id] || ''} onChange={(e) => setText({ ...text, [q.id]: e.target.value })} placeholder="Write your answer…" className="w-full rounded-md border border-ink-200 p-3 text-sm outline-none focus:border-teal-500" />
-              <button type="button" disabled={busy === q.id || !(text[q.id] || '').trim()} onClick={() => send(q.id)} className="btn-teal h-10 px-5 text-xs disabled:opacity-50">{busy === q.id ? 'Sending…' : 'Send answer'}</button>
+              <textarea rows={3} maxLength={3000} value={text[q.id] || ''} onChange={(e) => setText({ ...text, [q.id]: e.target.value })} placeholder="Write your answer, or attach a PDF below…" className="w-full rounded-md border border-ink-200 p-3 text-sm outline-none focus:border-teal-500" />
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="btn-ghost inline-flex h-10 cursor-pointer items-center px-4 text-xs">Attach answer as PDF<input type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => pick(q.id, e)} disabled={busy === q.id} /></label>
+                {files[q.id] && <span className="text-xs font-semibold">{files[q.id].name} <button type="button" onClick={() => setFiles({ ...files, [q.id]: null })} className="ml-1 text-danger">remove</button></span>}
+              </div>
+              <button type="button" disabled={busy === q.id || (!(text[q.id] || '').trim() && !files[q.id])} onClick={() => send(q.id)} className="btn-teal h-10 px-5 text-xs disabled:opacity-50">{busy === q.id ? 'Sending…' : 'Send answer'}</button>
             </div>
           )}
         </div>
