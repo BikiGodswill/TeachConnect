@@ -17,6 +17,9 @@ const STATUS_COPY = {
 const MAX = 8 * 1024 * 1024;
 const MAX_VIDEO = 300 * 1024 * 1024;
 const MAX_VIDEO_SECONDS = 10 * 60;
+const VIDEO_MIME = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', '3gp': 'video/3gpp', '3gpp': 'video/3gpp', mkv: 'video/x-matroska', mpeg: 'video/mpeg', mpg: 'video/mpeg' };
+// Some phones give an empty or odd file type; fall back to the file extension.
+const videoType = (f) => (/^video\//.test(f.type) ? f.type : VIDEO_MIME[(f.name.split('.').pop() || '').toLowerCase()] || '');
 
 // Reads the length of a video in the browser. Resolves null if the browser cannot read it (the size limit still protects us).
 function videoSeconds(file) {
@@ -53,7 +56,7 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
   async function uploadVideo(e) {
     const file = e.target.files?.[0]; e.target.value = '';
     if (!file) return;
-    if (!/^video\//.test(file.type)) return toast.error('Please choose or record a video.');
+    if (!videoType(file)) return toast.error('Please choose a video file (MP4 or MOV works best).');
     if (file.size > MAX_VIDEO) return toast.error('The video is too large (max 300 MB). Record in 720p / standard quality, or make it shorter.');
     const secs = await videoSeconds(file);
     if (secs && secs > MAX_VIDEO_SECONDS + 5) return toast.error(`Your video is ${Math.ceil(secs / 60)} minutes long. The maximum is 10 minutes.`);
@@ -66,7 +69,7 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
     const path = `${userId}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
     const big = file.size > 10 * 1024 * 1024;
     const wait = big ? toast.loading('Uploading your video. This can take a few minutes. Please keep this page open…') : null;
-    const up = await supabase.storage.from('verification-docs').upload(path, file);
+    const up = await supabase.storage.from('verification-docs').upload(path, file, { contentType: docType === 'INTRO_VIDEO' ? videoType(file) || file.type : file.type });
     if (wait) toast.dismiss(wait);
     if (up.error) { setBusy(false); return toast.error(/size|large|exceed/i.test(up.error.message || '') ? 'The file is too large for our server. Make the video shorter or lower the quality.' : 'Upload failed. Check your internet connection and try again.'); }
     const { error } = await supabase.from('verification_documents').insert({ teacher_id: userId, doc_type: docType, storage_path: path, status: 'PENDING' });
@@ -96,7 +99,8 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
       </div>
       {!locked && (
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <label className={`btn-teal h-11 cursor-pointer px-5 text-xs ${busy ? 'opacity-50' : ''}`}>{hasVideo ? 'Replace intro video' : 'Add intro video'}<input type="file" accept="video/*" capture="user" className="hidden" onChange={uploadVideo} disabled={busy} /></label>
+          <label className={`btn-teal h-11 cursor-pointer px-5 text-xs ${busy ? 'opacity-50' : ''}`}>{hasVideo ? 'Replace video (from phone)' : 'Upload video from phone'}<input type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.3gp" className="hidden" onChange={uploadVideo} disabled={busy} /></label>
+          <label className={`btn-ghost h-11 cursor-pointer px-5 text-xs ${busy ? 'opacity-50' : ''}`}>Record now<input type="file" accept="video/*" capture="user" className="hidden" onChange={uploadVideo} disabled={busy} /></label>
           <select value={type} onChange={(e) => setType(e.target.value)} className="h-11 rounded-md border border-ink-200 bg-white px-3 text-sm">{TYPES.filter(([v]) => v !== 'INTRO_VIDEO').map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           <label className={`btn-ghost h-11 cursor-pointer px-5 text-xs ${busy ? 'opacity-50' : ''}`}>Upload document<input type="file" accept="image/*,application/pdf" className="hidden" onChange={upload} disabled={busy} /></label>
           <button type="button" onClick={submit} disabled={busy} className="btn-teal h-11 px-6 text-xs disabled:opacity-50">{busy ? 'Please wait…' : 'Submit for review'}</button>
@@ -116,7 +120,7 @@ export default function VerificationPanel({ userId, status = 'NOT_SUBMITTED', do
         </div>
       )}
       {!locked && !hasVideo && (
-        <p className="mt-4 rounded-md bg-sky-50 p-3 text-xs text-ink-600"><b>Intro video (optional, up to 10 minutes):</b> say who you are, what you teach, your experience and how you teach. You can even teach a short example lesson. On a phone, the button opens your camera. Tip: record in standard (720p) quality and use Wi-Fi to upload. Maximum 300 MB.</p>
+        <p className="mt-4 rounded-md bg-sky-50 p-3 text-xs text-ink-600"><b>Intro video (optional, up to 10 minutes):</b> say who you are, what you teach, your experience and how you teach. You can even teach a short example lesson. You can pick a video already saved on your phone, or record one now. Tip: record in standard (720p) quality and use Wi-Fi to upload. Maximum 300 MB.</p>
       )}
       <QA questions={questions} />
       {docs.length > 0 && (
