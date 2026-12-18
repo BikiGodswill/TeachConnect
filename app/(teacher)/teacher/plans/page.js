@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export const metadata = { title: 'Plans — Teacher Connect' };
+export const metadata = { title: 'Plans' };
 
 export default function Plans() {
   return (

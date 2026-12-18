@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import TeacherCard from '@/components/teachers/TeacherCard';
 
-export const metadata = { title: 'Favorites — Teacher Connect' };
+export const metadata = { title: 'Favorites' };
 
 export default async function Favorites() {
   const { db, user } = await getSessionUser();

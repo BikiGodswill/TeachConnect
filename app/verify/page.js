@@ -2,7 +2,7 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import VerifyForm from '@/components/learning/VerifyForm';
 
-export const metadata = { title: 'Verify a certificate — Teacher Connect' };
+export const metadata = { title: 'Verify a certificate' };
 
 export default function VerifyIndex() {
   return (

@@ -3,7 +3,7 @@ import { getSessionUser } from '@/lib/supabase/auth-server';
 import { learnerKey } from '@/lib/learner';
 import { fmtDate } from '@/lib/format';
 
-export const metadata = { title: 'My students — Teacher Connect' };
+export const metadata = { title: 'My students' };
 
 export default async function Students() {
   const { db } = await getSessionUser();

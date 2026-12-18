@@ -91,9 +91,10 @@ export default function AuthForm({ mode }) {
       )}
       <input name="email" type="email" required placeholder="Email" className={input} autoComplete="email" />
       <input name="password" type="password" required placeholder="Password" className={input} autoComplete={isSignup ? 'new-password' : 'current-password'} />
+      {!isSignup && <div className="-mt-2 text-right"><Link href="/forgot-password" className="text-xs font-bold text-teal-600 hover:underline">Forgot password?</Link></div>}
       <button disabled={busy} className="btn-teal w-full disabled:opacity-60">{busy ? 'Please wait…' : isSignup ? 'Create account' : 'Log in'}</button>
       <p className="text-center text-sm text-ink-600">
-        {isSignup ? 'Already have an account?' : 'New to Teacher Connect?'}{' '}
+        {isSignup ? 'Already have an account?' : 'New to Hutors?'}{' '}
         <Link href={isSignup ? '/login' : '/signup'} className="font-bold text-teal-600">{isSignup ? 'Log in' : 'Sign up'}</Link>
       </p>
     </form>

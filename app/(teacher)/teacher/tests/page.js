@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import TestBuilder from '@/components/learning/TestBuilder';
 
-export const metadata = { title: 'Tests — Teacher Connect' };
+export const metadata = { title: 'Tests' };
 
 export default async function TeacherTests() {
   const { db, user } = await getSessionUser();

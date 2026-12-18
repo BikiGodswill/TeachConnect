@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { money } from '@/lib/format';
 
-export const metadata = { title: 'Analytics — Teacher Connect' };
+export const metadata = { title: 'Analytics' };
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -46,7 +46,7 @@ export default async function Analytics({ searchParams }) {
         ))}
       </div>
       {Number(t.in_dispute) > 0 && <p className="rounded-md bg-peach-100 p-4 text-sm font-semibold">{money(t.in_dispute)} is currently frozen in a dispute.</p>}
-      <p className="text-xs text-ink-400">Earnings count in-app payments only, after the platform commission. Payments you recorded outside the app are shown separately and are not protected or paid out by Teacher Connect.</p>
+      <p className="text-xs text-ink-400">Earnings count in-app payments only, after the platform commission. Payments you recorded outside the app are shown separately and are not protected or paid out by Hutors.</p>
 
       <section className="card p-6">
         <h2 className="mb-4 text-lg font-bold">In-app earnings by month</h2>

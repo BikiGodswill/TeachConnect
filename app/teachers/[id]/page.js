@@ -17,7 +17,7 @@ const money = (n, c = 'XAF') => (n == null ? 'Not set' : `${Number(n).toLocaleSt
 export async function generateMetadata({ params }) {
   const db = createPublicClient();
   const { data } = await db.from('teacher_cards').select('full_name,headline').eq('id', params.id).maybeSingle();
-  return { title: data ? `${data.full_name} — Teacher Connect` : 'Teacher — Teacher Connect', description: data?.headline || undefined };
+  return { title: data ? `${data.full_name}` : 'Teacher', description: data?.headline || undefined };
 }
 
 export default async function TeacherProfilePage({ params }) {

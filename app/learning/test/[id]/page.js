@@ -4,7 +4,7 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import TestTaker from '@/components/learning/TestTaker';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 
-export const metadata = { title: 'Test — Teacher Connect' };
+export const metadata = { title: 'Test' };
 
 const show = (v, q) => (q.kind === 'MCQ' ? (v == null ? '—' : q.options?.[v] ?? '—') : q.kind === 'TRUE_FALSE' ? (v == null ? '—' : v ? 'True' : 'False') : (v == null || v === '' ? '—' : String(v)));
 const key = (a, q) => (q.kind === 'MCQ' ? q.options?.[a] : q.kind === 'TRUE_FALSE' ? (a ? 'True' : 'False') : (Array.isArray(a) ? a.join(' / ') : String(a)));

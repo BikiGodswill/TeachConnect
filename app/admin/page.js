@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { money } from '@/lib/format';
 
-export const metadata = { title: 'Admin — Teacher Connect' };
+export const metadata = { title: 'Admin' };
 
 export default async function AdminHome() {
   const { db, profile } = await getSessionUser();

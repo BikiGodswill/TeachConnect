@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import RpcForm from '@/components/forms/RpcForm';
 
-export const metadata = { title: 'My courses — Teacher Connect' };
+export const metadata = { title: 'My courses' };
 
 export default async function TeacherCourses() {
   const { db, user } = await getSessionUser();

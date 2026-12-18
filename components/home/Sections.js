@@ -19,7 +19,7 @@ export function TopTeachers({ teachers }) {
             {teachers.slice(0, 4).map((t, i) => <Reveal key={t.id} delay={i * 0.07}><TeacherCard t={t} /></Reveal>)}
           </div>
         ) : (
-          <EmptyState title="Teachers are joining soon" text="Be the first to teach on Teacher Connect." href="/become-a-teacher" cta="Become a Teacher" />
+          <EmptyState title="Teachers are joining soon" text="Be the first to teach on Hutors." href="/become-a-teacher" cta="Become a Teacher" />
         )}
       </div>
     </section>
@@ -103,7 +103,7 @@ export function TwoSidedCta() {
         <div className="relative h-full overflow-hidden rounded-xl bg-gradient-to-br from-sky-100 to-teal-100 p-10">
           <p className="text-sm font-semibold text-teal-600">Share your skills</p>
           <h3 className="mt-2 text-3xl font-extrabold">Teach What You Know</h3>
-          <p className="mt-3 max-w-sm text-ink-600">Join Teacher Connect and connect with students who need your expertise.</p>
+          <p className="mt-3 max-w-sm text-ink-600">Join Hutors and connect with students who need your expertise.</p>
           <Link href="/become-a-teacher" className="btn-primary mt-8">Become a Teacher</Link>
           <div className="absolute -bottom-10 -right-10 h-48 w-48 animate-blob rounded-full border-2 border-dashed border-teal-500" />
         </div>
@@ -124,7 +124,7 @@ export function WhyUs() {
   return (
     <section className="bg-gradient-to-br from-lavender-50 via-white to-sky-50">
       <div className="section">
-        <Reveal className="text-center"><h2 className="section-title squiggle">Why Teacher Connect</h2></Reveal>
+        <Reveal className="text-center"><h2 className="section-title squiggle">Why Hutors</h2></Reveal>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {why.map(({ Icon, title, text }, i) => (
             <Reveal key={title} delay={(i % 3) * 0.08}>

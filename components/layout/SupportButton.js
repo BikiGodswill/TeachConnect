@@ -7,7 +7,7 @@ import { whatsappLink } from '@/lib/support';
 export default function SupportButton() {
   const path = usePathname();
   if (path?.startsWith('/classroom')) return null; // keep the live classroom uncluttered
-  const href = whatsappLink(`Hello Teacher Connect, I need help. (page: ${path || '/'})`);
+  const href = whatsappLink(`Hello Hutors, I need help. (page: ${path || '/'})`);
   return (
     <div className="fixed bottom-20 right-4 z-[60] lg:bottom-6 lg:right-6">
       <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Contact support on WhatsApp"

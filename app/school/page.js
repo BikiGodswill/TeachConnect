@@ -4,7 +4,7 @@ import { fmtDate } from '@/lib/format';
 import RpcForm from '@/components/forms/RpcForm';
 import RpcButton from '@/components/forms/RpcButton';
 
-export const metadata = { title: 'School dashboard — Teacher Connect' };
+export const metadata = { title: 'School dashboard' };
 
 export default async function SchoolHome() {
   const { db, user } = await getSessionUser();

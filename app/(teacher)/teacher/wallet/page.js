@@ -7,7 +7,7 @@ import { syncProcessingPayouts } from '@/lib/payments/payout';
 export const dynamic = 'force-dynamic';
 const WD = { REQUESTED: ['Received', 'text-ink-600'], PROCESSING: ['Sending…', 'text-brandyellow-500'], PAID: ['Paid', 'text-success'], FAILED: ['Failed — money returned', 'text-danger'], CANCELLED: ['Cancelled', 'text-ink-400'] };
 
-export const metadata = { title: 'Wallet — Teacher Connect' };
+export const metadata = { title: 'Wallet' };
 
 const TX_LABEL = { LESSON_PAYMENT: 'Lesson payment', PLATFORM_COMMISSION: 'Platform commission (already deducted)', REFUND: 'Refund', WITHDRAWAL: 'Withdrawal', ADJUSTMENT: 'Adjustment', RELEASE: 'Funds released' };
 

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { fmtDateTime } from '@/lib/format';
 
-export const metadata = { title: 'Assignments — Teacher Connect' };
+export const metadata = { title: 'Assignments' };
 
 export default async function TeacherAssignments() {
   const { db, user } = await getSessionUser();

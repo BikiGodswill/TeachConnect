@@ -6,7 +6,7 @@ import FilterSidebar from '@/components/teachers/FilterSidebar';
 import Reveal from '@/components/ui/Reveal';
 import { searchTeachers, getSubjectsWithCounts } from '@/services/teachers';
 
-export const metadata = { title: 'Find Teachers — Teacher Connect' };
+export const metadata = { title: 'Find Teachers' };
 
 export default async function TeachersPage({ searchParams }) {
   const f = searchParams || {};

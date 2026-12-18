@@ -4,7 +4,7 @@ import BookingWizard from '@/components/bookings/BookingWizard';
 import { createPublicClient } from '@/lib/supabase/server';
 import { getSessionUser, homeForRole } from '@/lib/supabase/auth-server';
 
-export const metadata = { title: 'Book a lesson — Teacher Connect' };
+export const metadata = { title: 'Book a lesson' };
 
 export default async function BookPage({ params }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();

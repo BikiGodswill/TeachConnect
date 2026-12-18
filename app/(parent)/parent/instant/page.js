@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import InstantClient from '@/components/instant/InstantClient';
 
-export const metadata = { title: 'Request a teacher now — Teacher Connect' };
+export const metadata = { title: 'Request a teacher now' };
 
 export default async function ParentInstant() {
   const { db, user } = await getSessionUser();

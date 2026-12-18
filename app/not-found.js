@@ -2,7 +2,7 @@ import Link from 'next/link';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 
-export const metadata = { title: 'Page not found — Teacher Connect' };
+export const metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (

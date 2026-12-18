@@ -6,7 +6,7 @@ import { fmtDateTime } from '@/lib/format';
 import ProgressReport from '@/components/learning/ProgressReport';
 import LearnerActions from '@/components/learning/LearnerActions';
 
-export const metadata = { title: 'Student — Teacher Connect' };
+export const metadata = { title: 'Student' };
 
 export default async function StudentPage({ params }) {
   const k = parseLearnerKey(decodeURIComponent(params.key));

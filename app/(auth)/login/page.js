@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import SiteHeader from '@/components/layout/SiteHeader';
 import AuthForm from '@/components/auth/AuthForm';
 
-export const metadata = { title: 'Log in — Teacher Connect' };
+export const metadata = { title: 'Log in' };
 
 export default function LoginPage() {
   return (

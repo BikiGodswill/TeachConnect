@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { fmtDateTime } from '@/lib/format';
 
-export const metadata = { title: 'Test results — Teacher Connect' };
+export const metadata = { title: 'Test results' };
 
 export default async function TestResults({ params }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();

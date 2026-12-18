@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 
-export const metadata = { title: 'My courses — Teacher Connect' };
+export const metadata = { title: 'My courses' };
 
 export default async function MyCourses() {
   const { db, user } = await getSessionUser();

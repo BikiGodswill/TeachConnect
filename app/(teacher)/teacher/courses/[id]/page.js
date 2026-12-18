@@ -4,7 +4,7 @@ import { getSessionUser } from '@/lib/supabase/auth-server';
 import RpcForm from '@/components/forms/RpcForm';
 import RpcButton from '@/components/forms/RpcButton';
 
-export const metadata = { title: 'Edit course — Teacher Connect' };
+export const metadata = { title: 'Edit course' };
 
 export default async function EditCourse({ params }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();

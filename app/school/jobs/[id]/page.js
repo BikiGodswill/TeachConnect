@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import RpcButton from '@/components/forms/RpcButton';
 
-export const metadata = { title: 'Applicants — Teacher Connect' };
+export const metadata = { title: 'Applicants' };
 
 export default async function Applicants({ params }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();

@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import LearningHub from '@/components/learning/LearningHub';
 
-export const metadata = { title: 'Learning — Teacher Connect' };
+export const metadata = { title: 'Learning' };
 
 export default async function ParentLearning({ searchParams }) {
   const { db, user } = await getSessionUser();

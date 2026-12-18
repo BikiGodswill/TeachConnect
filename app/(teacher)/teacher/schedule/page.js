@@ -2,7 +2,7 @@ import { getSessionUser } from '@/lib/supabase/auth-server';
 import BookingCard from '@/components/bookings/BookingCard';
 import AvailabilityEditor from '@/components/profile/AvailabilityEditor';
 
-export const metadata = { title: 'Schedule — Teacher Connect' };
+export const metadata = { title: 'Schedule' };
 
 export default async function Schedule() {
   const { db, user } = await getSessionUser();

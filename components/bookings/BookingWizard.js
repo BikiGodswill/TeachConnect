@@ -203,7 +203,7 @@ export default function BookingWizard({ teacher, subjects, availability, package
                     <span className="text-sm text-ink-600">{m.hint}</span>
                   </button>
                 ))}
-                {f.method !== 'TEACHER_CONNECT' && <p className="rounded-md bg-peach-100 p-3 text-xs">Payments made outside the app are recorded but not protected by Teacher Connect dispute resolution.</p>}
+                {f.method !== 'TEACHER_CONNECT' && <p className="rounded-md bg-peach-100 p-3 text-xs">Payments made outside the app are recorded but not protected by Hutors dispute resolution.</p>}
               </div>
             )}
             {step === 7 && (

@@ -3,7 +3,7 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import { createPublicClient } from '@/lib/supabase/server';
 
-export const metadata = { title: 'Certificate verification — Teacher Connect' };
+export const metadata = { title: 'Certificate verification' };
 export const dynamic = 'force-dynamic';
 
 export default async function Verify({ params }) {

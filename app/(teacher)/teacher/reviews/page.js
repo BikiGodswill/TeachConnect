@@ -3,7 +3,7 @@ import Stars from '@/components/ui/Stars';
 import RatingSummary from '@/components/ui/RatingSummary';
 import ReplyForm from '@/components/profile/ReplyForm';
 
-export const metadata = { title: 'Reviews — Teacher Connect' };
+export const metadata = { title: 'Reviews' };
 
 export default async function TeacherReviews() {
   const { db, user } = await getSessionUser();

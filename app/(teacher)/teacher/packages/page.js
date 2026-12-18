@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import PackagesManager from '@/components/profile/PackagesManager';
 
-export const metadata = { title: 'Lesson packages — Teacher Connect' };
+export const metadata = { title: 'Lesson packages' };
 
 export default async function TeacherPackages() {
   const { db, user } = await getSessionUser();

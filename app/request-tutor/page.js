@@ -3,7 +3,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import RequestForm from '@/components/request/RequestForm';
 import { getSubjectsWithCounts } from '@/services/teachers';
 
-export const metadata = { title: 'Request a tutor — Teacher Connect' };
+export const metadata = { title: 'Request a tutor' };
 export const revalidate = 60;
 
 export default async function Page() {

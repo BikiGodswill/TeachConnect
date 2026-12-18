@@ -3,7 +3,7 @@ import { getSessionUser } from '@/lib/supabase/auth-server';
 import { fmtDate, fmtTime, money } from '@/lib/format';
 import TeacherCard from '@/components/teachers/TeacherCard';
 
-export const metadata = { title: 'Parent dashboard — Teacher Connect' };
+export const metadata = { title: 'Parent dashboard' };
 
 export default async function ParentHome() {
   const { db, user, profile } = await getSessionUser();

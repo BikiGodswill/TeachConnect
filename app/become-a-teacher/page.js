@@ -3,7 +3,7 @@ import { HiBanknotes, HiCheckBadge, HiCalendarDays, HiLockClosed } from 'react-i
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 
-export const metadata = { title: 'Become a Teacher — Teacher Connect' };
+export const metadata = { title: 'Become a Teacher' };
 
 const perks = [
   { Icon: HiBanknotes, title: 'Free to join', text: 'No subscription. We only earn a small fee when a lesson is paid through the app.' },
@@ -21,7 +21,7 @@ export default function BecomeTeacher() {
         <section className="bg-gradient-to-br from-lavender-50 via-white to-sky-50">
           <div className="mx-auto max-w-4xl px-5 py-20 text-center">
             <h1 className="text-5xl font-extrabold md:text-6xl"><span className="relative inline-block squiggle">Teach What You Know</span></h1>
-            <p className="mx-auto mt-8 max-w-xl text-lg text-ink-600">Join Teacher Connect and connect with students who need your expertise.</p>
+            <p className="mx-auto mt-8 max-w-xl text-lg text-ink-600">Join Hutors and connect with students who need your expertise.</p>
             <Link href="/signup?role=teacher" className="btn-teal mt-8 px-10">Create teacher account</Link>
           </div>
         </section>

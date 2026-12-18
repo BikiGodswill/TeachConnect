@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import DownloadJson from '@/components/forms/DownloadJson';
 
-export const metadata = { title: 'Portfolio & reputation — Teacher Connect' };
+export const metadata = { title: 'Portfolio & reputation' };
 
 export default async function Portfolio() {
   const { db, user } = await getSessionUser();
@@ -19,7 +19,7 @@ export default async function Portfolio() {
       </div>
       <section className="card space-y-3 p-6">
         <h2 className="font-bold">Download my reputation</h2>
-        <p className="text-sm text-ink-600">The file includes a SHA-256 fingerprint of its contents, so any later change to it can be detected. It is a record issued by Teacher Connect; it is not stored on any blockchain.</p>
+        <p className="text-sm text-ink-600">The file includes a SHA-256 fingerprint of its contents, so any later change to it can be detected. It is a record issued by Hutors; it is not stored on any blockchain.</p>
         <DownloadJson rpc="my_reputation_export" filename="teacher-connect-reputation.json" label="Download reputation (JSON)" />
       </section>
     </div>

@@ -20,7 +20,7 @@ async function load(slug) {
 
 export async function generateMetadata({ params }) {
   const { subject } = await load(params.slug).catch(() => ({}));
-  return { title: subject ? `${subject.name} teachers — Teacher Connect` : 'Subject — Teacher Connect' };
+  return { title: subject ? `${subject.name} teachers` : 'Subject' };
 }
 
 export default async function Page({ params }) {

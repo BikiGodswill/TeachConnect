@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import BookingCard from '@/components/bookings/BookingCard';
 
-export const metadata = { title: 'Requests — Teacher Connect' };
+export const metadata = { title: 'Requests' };
 
 export default async function Requests() {
   const { db, user } = await getSessionUser();

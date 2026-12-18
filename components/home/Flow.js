@@ -39,7 +39,7 @@ export function Classroom() {
         <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 animate-blob rounded-full bg-teal-500/30 blur-3xl" />
         <div aria-hidden className="absolute -bottom-24 left-1/3 h-72 w-72 animate-blob rounded-full bg-lavender-100/20 blur-3xl" />
         <Reveal className="relative max-w-xl">
-          <p className="text-sm font-semibold text-brandyellow-400">Why Teacher Connect</p>
+          <p className="text-sm font-semibold text-brandyellow-400">Why Hutors</p>
           <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">One place for the whole lesson</h2>
           <p className="mt-3 text-white/70">Find a teacher, book, pay and learn without switching apps.</p>
         </Reveal>
@@ -79,7 +79,7 @@ export function Testimonials({ reviews }) {
 }
 
 const faqs = [
-  ['How does Teacher Connect work?', 'Search for a teacher by subject, place and price, view their profile and reviews, and send a booking request. When the teacher accepts, you pay and the lesson is confirmed.'],
+  ['How does Hutors work?', 'Search for a teacher by subject, place and price, view their profile and reviews, and send a booking request. When the teacher accepts, you pay and the lesson is confirmed.'],
   ['How much does a lesson cost?', 'Each teacher sets their own hourly rate, shown on their card and profile. Joining is free; you only pay for lessons you book.'],
   ['How do I pay?', 'Pay in the app with MTN Mobile Money, Orange Money or card. Your money is held safely and released to the teacher after the lesson, so you are protected if something goes wrong. Some teachers also allow paying them directly.'],
   ['What if there is a problem with a lesson?', 'You can report a problem within 24 hours after the lesson. The money stays frozen while our team reviews it, and you can be refunded.'],

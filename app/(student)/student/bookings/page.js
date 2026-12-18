@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import BookingCard from '@/components/bookings/BookingCard';
 
-export const metadata = { title: 'My bookings — Teacher Connect' };
+export const metadata = { title: 'My bookings' };
 
 const GROUPS = [
   ['Active', ['REQUESTED', 'ACCEPTED', 'CONFIRMED', 'TEACHER_ARRIVING', 'ARRIVED', 'IN_PROGRESS']],

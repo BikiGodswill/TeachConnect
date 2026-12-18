@@ -5,7 +5,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import RpcForm from '@/components/forms/RpcForm';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 
-export const metadata = { title: 'Register your school — Teacher Connect' };
+export const metadata = { title: 'Register your school' };
 
 export default async function BecomeSchool() {
   const { user, profile } = await getSessionUser();

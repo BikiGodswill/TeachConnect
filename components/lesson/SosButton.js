@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { friendlyError } from '@/lib/errors';
 import { getPosition } from '@/lib/geo';
 
-// SOS alerts the Teacher Connect safety team (not the other party) and shows your local emergency number.
+// SOS alerts the Hutors safety team (not the other party) and shows your local emergency number.
 export default function SosButton({ bookingId, emergency, active = true }) {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState('SOS');

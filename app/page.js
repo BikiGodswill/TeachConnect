@@ -9,10 +9,20 @@ import { getSubjectsWithCounts, getTopTeachers, getPlatformStats, getFeaturedRev
 
 export const revalidate = 30;
 
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hutors.com').replace(/\/$/, '');
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Hutors', url: SITE, description: 'Marketplace connecting students and parents with qualified, verified teachers and tutors.' },
+    { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE, name: 'Hutors', publisher: { '@id': `${SITE}/#org` } },
+  ],
+};
+
 export default async function HomePage() {
   const [subjects, teachers, stats, reviews] = await Promise.all([getSubjectsWithCounts(), getTopTeachers(8), getPlatformStats(), getFeaturedReviews(6)]);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <SiteHeader />
       <main>
         <Hero stats={stats} />

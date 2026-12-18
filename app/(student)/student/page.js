@@ -3,7 +3,7 @@ import { getSessionUser } from '@/lib/supabase/auth-server';
 import { money, fmtDate, fmtTime } from '@/lib/format';
 import TeacherCard from '@/components/teachers/TeacherCard';
 
-export const metadata = { title: 'Dashboard — Teacher Connect' };
+export const metadata = { title: 'Dashboard' };
 
 export default async function StudentHome() {
   const { db, user, profile } = await getSessionUser();

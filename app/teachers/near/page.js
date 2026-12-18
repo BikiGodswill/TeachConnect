@@ -3,7 +3,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import NearbyClient from '@/components/teachers/NearbyClient';
 import { getSubjectsWithCounts } from '@/services/teachers';
 
-export const metadata = { title: 'Teachers near you — Teacher Connect' };
+export const metadata = { title: 'Teachers near you' };
 
 export default async function NearPage() {
   const subjects = await getSubjectsWithCounts();

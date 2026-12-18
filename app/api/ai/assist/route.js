@@ -27,7 +27,7 @@ export async function POST(req) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 900, system: `You are a helpful education assistant on Teacher Connect. ${MODES[mode]} Never ask for personal details.`, messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model, max_tokens: 900, system: `You are a helpful education assistant on Hutors. ${MODES[mode]} Never ask for personal details.`, messages: [{ role: 'user', content: prompt }] }),
     });
     if (!r.ok) return NextResponse.json({ error: 'The assistant could not answer right now. Please try again.' }, { status: 502 });
     const j = await r.json();

@@ -5,7 +5,7 @@ import RpcForm from '@/components/forms/RpcForm';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { fmtDate } from '@/lib/format';
 
-export const metadata = { title: 'Teaching jobs — Teacher Connect' };
+export const metadata = { title: 'Teaching jobs' };
 export const dynamic = 'force-dynamic';
 const TYPE = { FULL_TIME: 'Full time', PART_TIME: 'Part time', CONTRACT: 'Contract' };
 

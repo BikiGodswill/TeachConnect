@@ -3,7 +3,7 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import LessonLive from '@/components/lesson/LessonLive';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 
-export const metadata = { title: 'Your lesson — Teacher Connect' };
+export const metadata = { title: 'Your lesson' };
 
 export default async function LessonPage({ params }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();

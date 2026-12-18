@@ -24,10 +24,10 @@ function verified(req, raw) {
 const fail = (message, status = 500) => NextResponse.json({ error: { http_code: status, message } }, { status });
 
 const KINDS = {
-  signup: ['Confirm your email', 'Welcome to Teacher Connect! Please confirm your email address to finish creating your account.', 'Confirm my email'],
+  signup: ['Confirm your email', 'Welcome to Hutors! Please confirm your email address to finish creating your account.', 'Confirm my email'],
   recovery: ['Reset your password', 'We received a request to reset your password. Press the button to choose a new one.', 'Choose a new password'],
-  magiclink: ['Your log-in link', 'Press the button to log in to Teacher Connect.', 'Log in'],
-  invite: ['You have been invited', 'You have been invited to Teacher Connect. Press the button to accept and create your account.', 'Accept invitation'],
+  magiclink: ['Your log-in link', 'Press the button to log in to Hutors.', 'Log in'],
+  invite: ['You have been invited', 'You have been invited to Hutors. Press the button to accept and create your account.', 'Accept invitation'],
   reauthentication: ['Confirm it is you', 'Enter this code to confirm the action you requested.', null],
 };
 

@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import ChildrenManager from '@/components/profile/ChildrenManager';
 
-export const metadata = { title: 'Children — Teacher Connect' };
+export const metadata = { title: 'Children' };
 
 export default async function Children() {
   const { db, user } = await getSessionUser();

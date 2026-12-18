@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { fmtDate, fmtTime } from '@/lib/format';
 
-export const metadata = { title: 'Classroom — Teacher Connect' };
+export const metadata = { title: 'Classroom' };
 
 // :id is the BOOKING id. The room name comes from the database and is only given to the two parties.
 export default async function Classroom({ params }) {

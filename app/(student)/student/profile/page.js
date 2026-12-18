@@ -4,7 +4,7 @@ import EmailPrefToggle from '@/components/forms/EmailPrefToggle';
 import DeleteAccount from '@/components/forms/DeleteAccount';
 import ProfileHeader from '@/components/profile/ProfileHeader';
 
-export const metadata = { title: 'Profile — Teacher Connect' };
+export const metadata = { title: 'Profile' };
 
 export default async function StudentProfile() {
   const { db, user, profile } = await getSessionUser();

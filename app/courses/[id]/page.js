@@ -5,7 +5,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import RpcButton from '@/components/forms/RpcButton';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 
-export const metadata = { title: 'Course — Teacher Connect' };
+export const metadata = { title: 'Course' };
 export const dynamic = 'force-dynamic';
 
 export default async function Course({ params }) {

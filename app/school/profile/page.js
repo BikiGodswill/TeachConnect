@@ -3,7 +3,7 @@ import ProfileHeader from '@/components/profile/ProfileHeader';
 import RpcForm from '@/components/forms/RpcForm';
 import DeleteAccount from '@/components/forms/DeleteAccount';
 
-export const metadata = { title: 'School profile — Teacher Connect' };
+export const metadata = { title: 'School profile' };
 
 export default async function SchoolProfile() {
   const { db, user, profile } = await getSessionUser();

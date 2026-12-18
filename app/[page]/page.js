@@ -10,7 +10,7 @@ export const dynamicParams = false;
 
 export function generateMetadata({ params }) {
   const p = STATIC_PAGES[params.page];
-  return { title: p ? `${p.title} — Teacher Connect` : 'Teacher Connect' };
+  return { title: p ? p.title : 'Hutors' };
 }
 
 export default function StaticPage({ params }) {

@@ -1,6 +1,6 @@
 import AiAssistant from '@/components/learning/AiAssistant';
 
-export const metadata = { title: 'AI teaching tools — Teacher Connect' };
+export const metadata = { title: 'AI teaching tools' };
 
 export default function Assistant() {
   const enabled = !!process.env.ANTHROPIC_API_KEY && !!process.env.AI_MODEL;

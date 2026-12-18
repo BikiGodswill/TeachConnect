@@ -1,7 +1,7 @@
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import MessagesClient from '@/components/messaging/MessagesClient';
 
-export const metadata = { title: 'Messages — Teacher Connect' };
+export const metadata = { title: 'Messages' };
 
 export default async function StudentMessages({ searchParams }) {
   const { db, user } = await getSessionUser();

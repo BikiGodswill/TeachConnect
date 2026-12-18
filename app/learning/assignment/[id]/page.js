@@ -6,7 +6,7 @@ import OpenFileButton from '@/components/learning/OpenFileButton';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { fmtDateTime } from '@/lib/format';
 
-export const metadata = { title: 'Assignment — Teacher Connect' };
+export const metadata = { title: 'Assignment' };
 
 export default async function AssignmentPage({ params }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();

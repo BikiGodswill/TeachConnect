@@ -7,7 +7,7 @@ import PrintButton from '@/components/learning/PrintButton';
 import RevokeButton from '@/components/learning/RevokeButton';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 
-export const metadata = { title: 'Certificate — Teacher Connect' };
+export const metadata = { title: 'Certificate' };
 
 export default async function CertificatePage({ params }) {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
@@ -27,7 +27,7 @@ export default async function CertificatePage({ params }) {
         <div className="mx-auto max-w-2xl space-y-4">
           <div className="print:hidden"><Link href={user.id === c.teacher_id ? '/teacher/students' : '/dashboard'} className="text-sm font-bold text-teal-600">← Back</Link></div>
           <article className="rounded-xl border-4 border-double border-teal-500 bg-white p-10 text-center shadow-float">
-            <p className="text-xs font-bold uppercase tracking-widest text-teal-600">Teacher Connect · Certificate</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-teal-600">Hutors · Certificate</p>
             <p className="mt-8 text-sm text-ink-600">This certifies that</p>
             <h1 className="mt-2 font-heading text-4xl font-extrabold">{c.recipient_name}</h1>
             <p className="mt-6 text-sm text-ink-600">has successfully completed</p>
