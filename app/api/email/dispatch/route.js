@@ -25,7 +25,7 @@ async function run(req) {
   // Same scheduled call also settles teacher payouts that are waiting on Fapshi.
   let payouts = 0;
   try { payouts = await syncProcessingPayouts(db); } catch { /* retried next minute */ }
-  if (!emailConfigured()) return NextResponse.json({ error: 'E-mail is not configured (RESEND_API_KEY / EMAIL_FROM).', payouts }, { status: 503 });
+  if (!emailConfigured()) return NextResponse.json({ error: 'E-mail is not configured (set POSTHOG_EMAIL_API_KEY and EMAIL_FROM).', payouts }, { status: 503 });
   let sent = 0, failed = 0;
   for (let round = 0; round < 4; round++) {
     const { data: rows, error } = await db.rpc('claim_emails', { p_limit: 25 });
@@ -33,7 +33,7 @@ async function run(req) {
     if (!rows?.length) break;
     for (const r of rows) {
       try {
-        await sendEmail({ to: r.email, ...renderEmail({ name: r.full_name, subject: r.subject, body: r.body, type: r.type, data: r.data }) });
+        await sendEmail({ to: r.email, templateKey: `notification-${r.type}`, distinctId: r.user_id, idempotencyKey: r.id, ...renderEmail({ name: r.full_name, subject: r.subject, body: r.body, type: r.type, data: r.data }) });
         await db.rpc('finish_email', { p_id: r.id, p_ok: true });
         sent++;
         await track('email_sent', r.user_id, { type: r.type });

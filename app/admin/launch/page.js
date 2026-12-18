@@ -24,7 +24,7 @@ export default async function Launch() {
     ['Payouts: LIVE mode', !has('FAPSHI_PAYOUT_API_KEY') ? 'bad' : (process.env.FAPSHI_PAYOUT_API_KEY || '').startsWith('FAK_TEST_') ? 'warn' : 'ok', 'A FAK_TEST_ payout key is the sandbox: no real money is sent.'],
     ['Payment webhook secret', has('PAYMENT_WEBHOOK_SECRET') ? 'ok' : 'warn', 'PAYMENT_WEBHOOK_SECRET, and the same value after ?s= in the Fapshi webhook URL'],
     ['Site address', site.startsWith('https://') ? 'ok' : 'bad', 'NEXT_PUBLIC_SITE_URL must be your https address'],
-    ['Email sending (Resend)', has('RESEND_API_KEY') && has('EMAIL_FROM') ? 'ok' : 'warn', 'RESEND_API_KEY and EMAIL_FROM. Without them nobody receives notification emails.'],
+    ['Email sending (PostHog)', has('POSTHOG_EMAIL_API_KEY') && has('EMAIL_FROM') ? 'ok' : has('RESEND_API_KEY') && has('EMAIL_FROM') ? 'warn' : 'bad', 'POSTHOG_EMAIL_API_KEY (project secret key with Transactional email: Write) and EMAIL_FROM on a domain verified in PostHog. Yellow = still using the old Resend fallback. Without a sender nobody gets any e-mail.'],
     ['Email dispatch secret', has('CRON_SECRET') ? 'ok' : 'warn', 'CRON_SECRET, used by the Supabase database webhook for /api/email/dispatch'],
     ['Instant e-mail sending', st?.email_dispatch_configured && st?.email_dispatch_scheduled ? 'ok' : 'warn', 'Run in Supabase SQL: select set_app_config(\'site_url\', \'https://your-site\'); select set_app_config(\'cron_secret\', \'<CRON_SECRET>\'); then run migration 021 again. See docs/EMAIL.md.'],
     ['Analytics (PostHog)', has('POSTHOG_KEY') || has('NEXT_PUBLIC_POSTHOG_KEY') ? 'ok' : 'warn', 'Optional: POSTHOG_KEY'],
