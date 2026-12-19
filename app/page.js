@@ -13,7 +13,7 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hutors.com').replace(
 const JSON_LD = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Hutors', url: SITE, description: 'Marketplace connecting students and parents with qualified, verified teachers and tutors.' },
+    { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Hutors', alternateName: 'Hutors Technology Ltd', url: SITE, logo: `${SITE}/logo.png`, description: 'Marketplace connecting students and parents with qualified, verified teachers and tutors.' },
     { '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE, name: 'Hutors', publisher: { '@id': `${SITE}/#org` } },
   ],
 };
