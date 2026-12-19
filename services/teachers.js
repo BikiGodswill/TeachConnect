@@ -1,4 +1,5 @@
 import { createPublicClient } from '@/lib/supabase/server';
+import { slugify, titleCase } from '@/lib/seo';
 
 // Marketing sections fail soft (the page still renders); search reports errors so the UI can say so.
 export async function getSubjectsWithCounts() {
@@ -77,5 +78,22 @@ export async function getFeaturedReviews(limit = 6) {
     const { data: t } = await db.from('teacher_cards').select('id,full_name').in('id', [...new Set(list.map((r) => r.teacher_id))]);
     const names = Object.fromEntries((t || []).map((x) => [x.id, x.full_name]));
     return list.map((r) => ({ ...r, teacher_name: names[r.teacher_id] || 'a teacher' }));
+  } catch { return []; }
+}
+
+// Cities that have at least one listed teacher: [{ slug, name, count, variants }]. Used for the city pages and the sitemap.
+export async function getCities() {
+  try {
+    const db = createPublicClient();
+    const { data } = await db.from('teacher_cards').select('city').not('city', 'is', null).limit(5000);
+    const map = new Map();
+    for (const r of data || []) {
+      const name = titleCase(String(r.city || '').split(',')[0]);
+      const slug = slugify(name);
+      if (!slug) continue;
+      const e = map.get(slug) || { slug, name, count: 0, variants: new Set() };
+      e.count += 1; e.variants.add(r.city); map.set(slug, e);
+    }
+    return [...map.values()].map((e) => ({ slug: e.slug, name: e.name, count: e.count, variants: [...e.variants] })).sort((a, b) => b.count - a.count);
   } catch { return []; }
 }

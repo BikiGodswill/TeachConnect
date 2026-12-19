@@ -4,13 +4,17 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import TeacherCard from '@/components/teachers/TeacherCard';
 import FilterSidebar from '@/components/teachers/FilterSidebar';
 import Reveal from '@/components/ui/Reveal';
-import { searchTeachers, getSubjectsWithCounts } from '@/services/teachers';
+import { searchTeachers, getSubjectsWithCounts, getCities } from '@/services/teachers';
 
-export const metadata = { title: 'Find Teachers' };
+export const metadata = {
+  title: 'Find teachers and private tutors',
+  description: 'Search verified teachers and private tutors by subject, level, city and price. Compare reviews and book online or in person on Hutors.',
+  alternates: { canonical: '/teachers' },
+};
 
 export default async function TeachersPage({ searchParams }) {
   const f = searchParams || {};
-  const [{ teachers, total, page, size, error }, subjects] = await Promise.all([searchTeachers(f), getSubjectsWithCounts()]);
+  const [{ teachers, total, page, size, error }, subjects, cities] = await Promise.all([searchTeachers(f), getSubjectsWithCounts(), getCities()]);
   const pages = Math.max(1, Math.ceil(total / size));
   const qs = (p) => { const u = new URLSearchParams(f); u.set('page', p); return `/teachers?${u.toString()}`; };
   const hasFilters = Object.keys(f).some((k) => k !== 'page' && f[k]);
@@ -22,6 +26,12 @@ export default async function TeachersPage({ searchParams }) {
         <div className="mx-auto max-w-7xl px-5 py-10">
           <h1 className="text-3xl font-extrabold md:text-4xl">Find a <span className="gradient-text">Teacher</span> for any level</h1>
           {!error && <p className="mt-2 text-ink-600">{total} teacher{total === 1 ? '' : 's'} match your search.</p>}
+          {cities.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+              <span className="font-semibold text-ink-600">Browse by city:</span>
+              {cities.slice(0, 10).map((c) => <Link key={c.slug} href={`/teachers/in/${c.slug}`} className="glass lift rounded-full px-3 py-1 text-xs font-semibold">{c.name}</Link>)}
+            </div>
+          )}
           <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
             <FilterSidebar subjects={subjects} values={f} />
             <section>
