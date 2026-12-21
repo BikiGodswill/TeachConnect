@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { getSessionUser, homeForRole } from '@/lib/supabase/auth-server';
 import { NAV } from '@/lib/nav';
 
+export const metadata = { robots: { index: false, follow: false } }; // private area: never shown in search results
+
 export default async function SchoolLayout({ children }) {
   const { user, profile } = await getSessionUser();
   if (!user) redirect('/login');

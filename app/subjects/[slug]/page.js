@@ -1,84 +1,61 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import SiteHeader from '@/components/layout/SiteHeader';
-import SiteFooter from '@/components/layout/SiteFooter';
-import TeacherCard from '@/components/teachers/TeacherCard';
-import Reveal from '@/components/ui/Reveal';
-import { createPublicClient } from '@/lib/supabase/server';
-import { getSubjectsWithCounts, getCities } from '@/services/teachers';
-import FaqBlock from '@/components/seo/FaqBlock';
-import JsonLd from '@/components/seo/JsonLd';
-import { breadcrumbLd, teacherListLd, priceRange, countOnline, countInPerson, money, slugify } from '@/lib/seo';
+import { getSubjectsWithCounts } from '@/services/teachers';
+import { getLocationIndex, loadTutors, loadSubject } from '@/services/locations';
+import LocationLayout from '@/components/seo/LocationLayout';
+import { serviceLd, priceRange, money } from '@/lib/seo';
+import { countrySlug, countryName } from '@/lib/locations';
+import { aliasesFor } from '@/lib/search';
+import { resourcesForSubject } from '@/lib/resources';
+import { placeFaq } from '@/lib/place-faq';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 async function load(slug) {
-  const db = createPublicClient();
-  const { data: subject } = await db.from('subjects').select('id,name,slug').eq('slug', slug).maybeSingle();
+  const subject = await loadSubject(slug);
   if (!subject) return {};
-  const { data: teachers } = await db.from('teacher_cards').select('*').contains('subjects', [subject.name])
-    .order('is_verified', { ascending: false }).order('rating_avg', { ascending: false }).limit(24);
-  return { subject, teachers: teachers || [] };
+  const { tutors, total } = await loadTutors({ subjectName: subject.name, limit: 24 });
+  return { subject, tutors, total };
 }
 
 export async function generateMetadata({ params }) {
-  const { subject } = await load(params.slug).catch(() => ({}));
-  if (!subject) return { title: 'Subject' };
+  const { subject, total } = await load(params.slug).catch(() => ({}));
+  if (!subject) return { title: 'Subject', robots: { index: false } };
+  const alt = aliasesFor(subject.name);
+  const also = alt.length ? ` (${alt.join(', ')})` : '';
   return {
-    title: `${subject.name} tutors and teachers`,
-    description: `Find qualified ${subject.name} tutors for every level. Compare profiles, prices and reviews, then book a lesson online or in person on Hutors.`,
+    title: `Online ${subject.name} Tutors`,
+    description: `Find ${total > 0 ? `${total} ` : ''}qualified ${subject.name}${also} tutors for every level, online or in person. Compare profiles, prices and reviews, then book a lesson on Hutors.`,
+    keywords: [`${subject.name} tutor`, `online ${subject.name} tutor`, `${subject.name} teacher`, `private ${subject.name} tutor`, `${subject.name} lessons`, ...alt.flatMap((a) => [`${a} tutor`, `online ${a} tutor`])],
     alternates: { canonical: `/subjects/${subject.slug}` },
-    openGraph: { title: `${subject.name} tutors | Hutors`, type: 'website' },
+    openGraph: { title: `Online ${subject.name} Tutors | Hutors`, type: 'website' },
+    // With no tutors there is nothing useful to show in search results: kept out until the first tutor lists this subject.
+    robots: total > 0 ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 
-export default async function Page({ params }) {
-  const { subject, teachers } = await load(params.slug).catch(() => ({}));
+export default async function SubjectPage({ params }) {
+  const { subject, tutors, total } = await load(params.slug).catch(() => ({}));
   if (!subject) notFound();
-  const all = await getSubjectsWithCounts();
-  const cityList = await getCities();
-  const keys = new Set(teachers.map((t) => slugify(String(t.city || '').split(',')[0])));
-  const subjectCities = cityList.filter((c) => keys.has(c.slug));
-  const range = priceRange(teachers);
-  const faq = teachers.length ? [
-    [`How do I find a ${subject.name} tutor?`, `Browse the ${teachers.length} ${subject.name} ${teachers.length === 1 ? 'tutor' : 'tutors'} on this page, compare their profiles, prices and reviews, then send a booking request. You pay in the app once the tutor accepts.`],
-    ...(range ? [[`How much does a ${subject.name} tutor cost?`, range.min === range.max ? `${subject.name} tutors on Hutors currently charge about ${money(range.min)} per hour.` : `${subject.name} tutors on Hutors currently charge between ${money(range.min)} and ${money(range.max)} per hour. Each tutor sets their own rate, shown on their profile.`]] : []),
-    [`Can I learn ${subject.name} online?`, `${countOnline(teachers)} of the ${teachers.length} listed ${teachers.length === 1 ? 'tutor teaches' : 'tutors teach'} ${subject.name} online and ${countInPerson(teachers)} offer${countInPerson(teachers) === 1 ? 's' : ''} in-person lessons. See each profile for the options.`],
-  ] : [];
+  const [idx, all] = await Promise.all([getLocationIndex(), getSubjectsWithCounts()]);
+  const present = new Set(tutors.map((t) => countrySlug(t.country)));
+  const countries = idx.countries.filter((c) => present.has(c.slug));
+  const alt = aliasesFor(subject.name);
+  const range = priceRange(tutors);
+  const intro = [`${total} ${total === 1 ? 'tutor teaches' : 'tutors teach'} ${subject.name}${alt.length ? ` (also searched as ${alt.join(', ')})` : ''} on Hutors, online and in person.${range ? ` Lessons start from ${money(range.min)} per hour.` : ''} Compare reviews and prices, then book a lesson.`];
   return (
-    <>
-      <SiteHeader />
-      <JsonLd data={[breadcrumbLd([['Home', '/'], ['Subjects', '/subjects'], [subject.name, `/subjects/${subject.slug}`]]), teachers.length ? teacherListLd(teachers) : null]} />
-      <main className="bg-aurora">
-        <section className="mx-auto max-w-7xl px-5 py-12">
-          <p className="text-sm font-semibold text-teal-600"><Link href="/subjects" className="hover:underline">Subjects</Link> / {subject.name}</p>
-          <h1 className="mt-2 text-4xl font-extrabold md:text-5xl">{subject.name} <span className="gradient-text">teachers</span></h1>
-          <p className="mt-3 max-w-xl text-ink-600">{teachers.length} teacher{teachers.length === 1 ? '' : 's'} teach {subject.name}. Compare reviews and prices, then book online or in person.</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {all.filter((s) => s.slug !== subject.slug).slice(0, 8).map((s) => <Link key={s.id} href={`/subjects/${s.slug}`} className="glass lift rounded-full px-4 py-1.5 text-xs font-semibold">{s.name}</Link>)}
-          </div>
-        </section>
-        <section className="mx-auto max-w-7xl px-5 pb-20">
-          {teachers.length ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{teachers.map((t, i) => <Reveal key={t.id} delay={(i % 4) * 0.06}><TeacherCard t={t} /></Reveal>)}</div>
-          ) : (
-            <div className="glass rounded-xl p-12 text-center"><h2 className="text-xl font-bold">No {subject.name} teachers yet</h2>
-              <p className="mt-2 text-ink-600">Tell us what you need and we will find one for you.</p>
-              <Link href="/request-tutor" className="btn-teal mt-6">Request a tutor</Link></div>
-          )}
-          {subjectCities.length > 0 && (
-            <div className="mt-10">
-              <h2 className="text-lg font-bold">{subject.name} tutors by city</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {subjectCities.map((c) => <Link key={c.slug} href={`/subjects/${subject.slug}/${c.slug}`} className="glass lift rounded-full px-4 py-1.5 text-xs font-semibold">{subject.name} in {c.name}</Link>)}
-              </div>
-            </div>
-          )}
-          <FaqBlock items={faq} title={`${subject.name} tutoring: common questions`} />
-          {teachers.length > 0 && <div className="mt-10 text-center"><Link href={`/teachers?subject=${encodeURIComponent(subject.name)}`} className="btn-ghost">Filter & compare all {subject.name} teachers</Link></div>}
-        </section>
-      </main>
-      <SiteFooter />
-    </>
+    <LocationLayout
+      crumbs={[['Home', '/'], ['Subjects', '/subjects'], [subject.name, `/subjects/${subject.slug}`]]}
+      h1={`Online ${subject.name}`} accent="tutors"
+      intro={intro}
+      groups={[{ title: `${subject.name} tutors by country`, items: countries.map((c) => ({ label: `${subject.name} tutors in ${countryName(c.slug, c.name)}`, href: `/subjects/${subject.slug}/${c.slug}` })) }]}
+      tutors={tutors} total={total} seeAllHref={`/teachers?subject=${encodeURIComponent(subject.name)}`}
+      emptyText={`No ${subject.name} tutors yet`}
+      faq={placeFaq({ subject: subject.name, tutors, total })}
+      related={[
+        { title: 'Other subjects', items: all.filter((s) => s.slug !== subject.slug).slice(0, 10).map((s) => ({ label: `${s.name} tutors`, href: `/subjects/${s.slug}` })) },
+        { title: `Learn more about ${subject.name}`, items: resourcesForSubject(subject.name).map((r) => ({ label: r.title, href: `/resources/${r.slug}` })) },
+      ]}
+      schema={[serviceLd({ name: `Online ${subject.name} tutoring`, path: `/subjects/${subject.slug}`, description: `Find and book ${subject.name} tutors online or in person.` })]}
+    />
   );
 }

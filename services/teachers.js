@@ -34,6 +34,10 @@ export async function searchTeachers(f = {}) {
   try {
     const db = createPublicClient();
     let q = db.from('teacher_cards').select('*', { count: 'exact' });
+    const text = String(f.q || '').replace(/[%_,()\\]/g, ' ').trim().slice(0, 60);
+    if (text) q = q.or(`full_name.ilike.%${text}%,headline.ilike.%${text}%`);
+    const country = String(f.country || '').trim().slice(0, 60);
+    if (country) q = q.ilike('country', country);
     if (f.level) q = q.contains('levels', [String(f.level).slice(0, 20)]);
     if (f.subject) q = q.contains('subjects', [String(f.subject).slice(0, 80)]);
     if (f.city) q = q.ilike('city', `%${String(f.city).replace(/[%_,()]/g, '').slice(0, 60)}%`);
@@ -50,7 +54,8 @@ export async function searchTeachers(f = {}) {
     const [col, asc] = sorts[f.sort] || sorts.rating;
     const page = Math.max(1, Math.min(500, Number(f.page) || 1));
     const size = 12;
-    const { data, count, error } = await q.order(col, { ascending: asc, nullsFirst: false }).range((page - 1) * size, page * size - 1);
+    let { data, count, error } = await q.order(col, { ascending: asc, nullsFirst: false }).range((page - 1) * size, page * size - 1);
+    if (error && country) return searchTeachers({ ...f, country: '' }); // the country column only exists after migration 031: search without it
     if (error) return { ...empty, page, error: true };
     return { teachers: data || [], total: count || 0, page, size };
   } catch { return { ...empty, error: true }; }

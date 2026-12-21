@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { HiTrash } from 'react-icons/hi2';
 import { createClient } from '@/lib/supabase/client';
 import { LEVELS } from '@/lib/levels';
+import { COUNTRY_NAMES } from '@/lib/locations';
 import SubjectPicker from '@/components/profile/SubjectPicker';
 
 const input = 'mt-1 w-full rounded-md border border-ink-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal-500';
@@ -42,6 +43,8 @@ export default function TeacherProfileForm({ userId, user, tp, allSubjects, sele
         offers_online: offersOnline, offers_physical: offersPhysical, is_listed: f.get('is_listed') === 'on',
       }).eq('id', userId),
     ]);
+    // Country is saved on its own so a profile can still be saved before migration 031 (the column) has been run.
+    await supabase.from('teacher_profiles').update({ country: String(f.get('country') || 'Cameroon') }).eq('id', userId);
     // sync subjects
     const keep = [...subjects];
     const del = await supabase.from('teacher_subjects').delete().eq('teacher_id', userId).not('subject_id', 'in', `(${keep.length ? keep.join(',') : '00000000-0000-0000-0000-000000000000'})`);
@@ -74,9 +77,12 @@ export default function TeacherProfileForm({ userId, user, tp, allSubjects, sele
         <label className="block text-xs font-bold text-ink-600">Headline<input name="headline" maxLength={120} defaultValue={tp.headline || ''} placeholder="e.g. Engineering Maths lecturer · GCE Physics tutor, 8 years" className={input} /></label>
         <label className="block text-xs font-bold text-ink-600">About you<textarea name="bio" rows={4} defaultValue={tp.bio || ''} className={input} /></label>
         <label className="block text-xs font-bold text-ink-600">Teaching methodology<textarea name="methodology" rows={3} defaultValue={tp.methodology || ''} className={input} /></label>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <label className="block text-xs font-bold text-ink-600">Years of experience<input name="years_experience" type="number" min="0" defaultValue={tp.years_experience ?? ''} className={input} /></label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs font-bold text-ink-600">Country<select name="country" defaultValue={tp.country || 'Cameroon'} className={input}>{COUNTRY_NAMES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
           <label className="block text-xs font-bold text-ink-600">City<input name="city" defaultValue={tp.city || ''} className={input} /></label>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs font-bold text-ink-600">Years of experience<input name="years_experience" type="number" min="0" defaultValue={tp.years_experience ?? ''} className={input} /></label>
           <label className="block text-xs font-bold text-ink-600">Service radius (km)<input name="service_radius_km" type="number" min="1" defaultValue={tp.service_radius_km ?? 10} className={input} /></label>
         </div>
         <label className="block text-xs font-bold text-ink-600">Languages (comma separated)<input name="languages" defaultValue={(tp.languages || []).join(', ')} placeholder="English, French" className={input} /></label>

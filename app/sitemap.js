@@ -1,38 +1,61 @@
 import { createPublicClient } from '@/lib/supabase/server';
-import { slugify, titleCase } from '@/lib/seo';
+import { slugify } from '@/lib/seo';
+import { RESOURCES, PUBLISHED } from '@/lib/resources';
+import { CURATED, PRIORITY_COUNTRY, INDEX_EMPTY_PRIORITY_CITIES, countrySlug, cityNameOf } from '@/lib/locations';
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hutors.com').replace(/\/$/, '');
 export const revalidate = 3600;
 
+// Only pages with real content are listed: a country, city, subject or subject+place page appears once at least one tutor is
+// listed there, so the sitemap never grows into hundreds of empty pages. The priority country is always listed.
 export default async function sitemap() {
   const now = new Date();
+  const u = (path, priority, lastModified = now) => ({ url: `${SITE}${path}`, lastModified, priority });
   const pages = [
-    ['', 1], ['/teachers', 0.9], ['/subjects', 0.8], ['/become-a-teacher', 0.7], ['/request-tutor', 0.7], ['/faq', 0.6], ['/courses', 0.6], ['/jobs', 0.5],
-    ['/become-a-school', 0.5], ['/about', 0.4], ['/help', 0.4], ['/safety', 0.3], ['/contact', 0.3], ['/terms', 0.2], ['/privacy', 0.2],
-  ].map(([path, priority]) => ({ url: `${SITE}${path}`, lastModified: now, priority }));
+    ['', 1], ['/tutors', 0.9], ['/teachers', 0.9], ['/subjects', 0.8], ['/resources', 0.7], ['/become-a-teacher', 0.7], ['/request-tutor', 0.7], ['/faq', 0.6],
+    ['/courses', 0.6], ['/jobs', 0.5], ['/become-a-school', 0.5], ['/about', 0.4], ['/help', 0.4], ['/safety', 0.3], ['/contact', 0.3], ['/terms', 0.2], ['/privacy', 0.2],
+  ].map(([p, pr]) => u(p, pr));
+  const out = [...pages, ...RESOURCES.map((r) => u(`/resources/${r.slug}`, 0.6, new Date(PUBLISHED)))];
 
-  const extra = [];
+  const seen = new Set(out.map((x) => x.url));
+  const add = (path, priority) => { const url = `${SITE}${path}`; if (!seen.has(url)) { seen.add(url); out.push(u(path, priority)); } };
+
   try {
     const db = createPublicClient();
-    const [subs, cards] = await Promise.all([
+    const [subs, cardsRes] = await Promise.all([
       db.from('subjects').select('name,slug').limit(500),
-      db.from('teacher_cards').select('id,city,subjects').limit(5000),
+      (async () => {
+        let r = await db.from('teacher_cards').select('id,city,subjects,country').limit(5000);
+        if (r.error) r = await db.from('teacher_cards').select('id,city,subjects').limit(5000);
+        return r;
+      })(),
     ]);
-    const subjects = (subs.data || []).filter((x) => x.slug);
-    const bySubjectName = new Map(subjects.map((s) => [s.name, s.slug]));
-    const cities = new Set();
-    const combos = new Set();
-    for (const t of cards.data || []) {
-      extra.push({ url: `${SITE}/teachers/${t.id}`, lastModified: now, priority: 0.8 });
-      const city = slugify(titleCase(String(t.city || '').split(',')[0]));
-      if (!city) continue;
-      cities.add(city);
-      for (const name of t.subjects || []) { const sl = bySubjectName.get(name); if (sl) combos.add(`${sl}/${city}`); }
-    }
-    subjects.forEach((s) => extra.push({ url: `${SITE}/subjects/${s.slug}`, lastModified: now, priority: 0.7 }));
-    cities.forEach((c) => extra.push({ url: `${SITE}/teachers/in/${c}`, lastModified: now, priority: 0.8 }));
-    combos.forEach((c) => extra.push({ url: `${SITE}/subjects/${c}`, lastModified: now, priority: 0.7 })); // only pairs that have at least one tutor
-  } catch { /* the sitemap still lists the fixed pages if the database is unreachable */ }
+    const slugOf = new Map((subs.data || []).filter((s) => s.slug).map((s) => [s.name, s.slug]));
+    const cards = (cardsRes.data || []).map((t) => ({ ...t, country: t.country || 'Cameroon' }));
 
-  return [...pages, ...extra];
+    const countries = new Set([PRIORITY_COUNTRY]);
+    const cities = new Set();
+    const subjectsWith = new Set(), subjectCountry = new Set(), subjectCity = new Set();
+    for (const t of cards) {
+      add(`/teachers/${t.id}`, 0.8);
+      const c = countrySlug(t.country);
+      countries.add(c);
+      const city = slugify(cityNameOf(t.city));
+      if (city) cities.add(`${c}/${city}`);
+      for (const name of t.subjects || []) {
+        const s = slugOf.get(name); if (!s) continue;
+        subjectsWith.add(s); subjectCountry.add(`${s}/${c}`);
+        if (city) subjectCity.add(`${s}/${c}/${city}`);
+      }
+    }
+    if (INDEX_EMPTY_PRIORITY_CITIES) for (const city of Object.keys(CURATED[PRIORITY_COUNTRY]?.cities || {})) cities.add(`${PRIORITY_COUNTRY}/${city}`);
+
+    countries.forEach((c) => add(`/tutors/${c}`, c === PRIORITY_COUNTRY ? 0.9 : 0.8));
+    cities.forEach((c) => add(`/tutors/${c}`, 0.8));
+    subjectsWith.forEach((s) => add(`/subjects/${s}`, 0.8));
+    subjectCountry.forEach((s) => add(`/subjects/${s}`, 0.7));
+    subjectCity.forEach((s) => add(`/subjects/${s}`, 0.7));
+  } catch { /* the fixed pages are still listed if the database is unreachable */ }
+
+  return out;
 }

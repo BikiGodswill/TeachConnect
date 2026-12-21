@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { FaFacebookF, FaInstagram, FaYoutube, FaLinkedinIn } from 'react-icons/fa';
+import { FaFacebookF, FaInstagram, FaYoutube, FaLinkedinIn, FaTiktok } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import Logo from '@/components/ui/Logo';
 
 const cols = [
-  { title: 'Hutors', links: [['About', '/about'], ['Find Teachers', '/teachers'], ['Become a Teacher', '/become-a-teacher'], ['How It Works', '/#how-it-works'], ['FAQ', '/faq'], ['Courses', '/courses'], ['Jobs', '/jobs'], ['Register your school', '/become-a-school'], ['Verify a certificate', '/verify']] },
+  { title: 'Hutors', links: [['About', '/about'], ['Find Teachers', '/teachers'], ['Online Tutors', '/tutors'], ['Tutors in Cameroon', '/tutors/cameroon'], ['Guides', '/resources'], ['Become a Teacher', '/become-a-teacher'], ['How It Works', '/#how-it-works'], ['FAQ', '/faq'], ['Courses', '/courses'], ['Jobs', '/jobs'], ['Register your school', '/become-a-school'], ['Verify a certificate', '/verify']] },
   { title: 'Support', links: [['Help Center', '/help'], ['Contact', '/contact'], ['WhatsApp support', 'https://wa.me/237675229819'], ['Safety', '/safety']] },
   { title: 'Legal', links: [['Privacy', '/privacy'], ['Terms', '/terms'], ['Refund Policy', '/refunds']] },
 ];
@@ -16,6 +16,7 @@ const socials = [
   [FaXTwitter, 'X', process.env.NEXT_PUBLIC_SOCIAL_X],
   [FaYoutube, 'YouTube', process.env.NEXT_PUBLIC_SOCIAL_YOUTUBE],
   [FaLinkedinIn, 'LinkedIn', process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN],
+  [FaTiktok, 'TikTok', process.env.NEXT_PUBLIC_SOCIAL_TIKTOK],
 ].filter(([, , url]) => url);
 
 export default function SiteFooter() {

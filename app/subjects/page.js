@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SearchBox from '@/components/search/SearchBox';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import { getSubjectsWithCounts } from '@/services/teachers';
@@ -16,6 +17,7 @@ export default async function Page() {
         <div className="mx-auto max-w-7xl px-5 py-12">
           <h1 className="text-4xl font-extrabold">All <span className="gradient-text">subjects</span></h1>
           <p className="mt-3 max-w-xl text-ink-600">Every level, from primary school to university and professional skills.</p>
+          <SearchBox className="mt-6 max-w-xl" />
           <div className="mt-6 flex flex-wrap gap-2">{LEVELS.map((l) => <Link key={l.id} href={`/teachers?level=${l.id}`} className="glass lift rounded-full px-4 py-1.5 text-xs font-semibold">{l.label}</Link>)}</div>
           <div className="mt-10 flex flex-wrap gap-2">
             {subjects.map((s) => (

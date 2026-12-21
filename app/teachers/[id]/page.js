@@ -11,18 +11,22 @@ import ReviewList from '@/components/ui/ReviewList';
 import MessageButton from '@/components/teachers/MessageButton';
 import { createPublicClient } from '@/lib/supabase/server';
 import JsonLd from '@/components/seo/JsonLd';
-import { abs } from '@/lib/seo';
+import { abs, breadcrumbLd } from '@/lib/seo';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const money = (n, c = 'XAF') => (n == null ? 'Not set' : `${Number(n).toLocaleString('en-US')} ${c === 'XAF' ? 'FCFA' : c}`);
 
 export async function generateMetadata({ params }) {
   const db = createPublicClient();
-  const { data } = await db.from('teacher_cards').select('full_name,headline,city,subjects,avatar_url').eq('id', params.id).maybeSingle();
+  const { data } = await db.from('teacher_cards').select('*').eq('id', params.id).maybeSingle();
   if (!data) return { title: 'Teacher', robots: { index: false } };
   const subj = (data.subjects || []).slice(0, 3).join(', ');
-  const title = `${data.full_name}${subj ? ` — ${subj} tutor` : ' — tutor'}${data.city ? ` in ${String(data.city).split(',')[0]}` : ''}`;
-  const description = data.headline || `${data.full_name} teaches${subj ? ` ${subj}` : ''} on Hutors. View the profile, reviews and prices, then book a lesson.`;
+  const city = data.city ? String(data.city).split(',')[0].trim() : '';
+  const place = [city, data.country || 'Cameroon'].filter(Boolean).join(', ');
+  const modes = [data.offers_online && 'online', data.offers_physical && 'in-person'].filter(Boolean).join(' and ');
+  const title = `${data.full_name} — ${subj ? `${subj} tutor` : 'Tutor'}${place ? ` in ${place}` : ''}`;
+  const exp = data.years_experience ? `${data.years_experience} years of experience. ` : '';
+  const description = (data.headline && `${data.headline} ${exp}`.trim().slice(0, 200)) || `${data.full_name} teaches${subj ? ` ${subj}` : ''}${modes ? `, ${modes}` : ''}${place ? ` (${place})` : ''}. ${exp}View the profile, reviews and prices, then book a lesson on Hutors.`;
   return {
     title, description,
     alternates: { canonical: `/teachers/${params.id}` },
@@ -53,13 +57,13 @@ export default async function TeacherProfilePage({ params }) {
     '@context': 'https://schema.org', '@type': 'Person', name: card.full_name, url: abs(`/teachers/${params.id}`),
     jobTitle: 'Tutor', ...(card.headline ? { description: card.headline } : {}), ...(card.avatar_url ? { image: card.avatar_url } : {}),
     ...(card.subjects?.length ? { knowsAbout: card.subjects } : {}),
-    ...(card.city ? { address: { '@type': 'PostalAddress', addressLocality: String(card.city).split(',')[0], addressCountry: 'CM' } } : {}),
+    ...(card.city ? { address: { '@type': 'PostalAddress', addressLocality: String(card.city).split(',')[0], addressCountry: card.country || 'Cameroon' } } : {}),
   };
 
   return (
     <>
       <SiteHeader />
-      <JsonLd data={personLd} />
+      <JsonLd data={[personLd, breadcrumbLd([['Home', '/'], ['Tutors', '/teachers'], [card.full_name, `/teachers/${params.id}`]])]} />
       <main className="bg-sky-50 pb-28 lg:pb-12">
         <section className="relative bg-gradient-to-br from-lavender-50 via-white to-sky-50">
           {card.cover_url && (
