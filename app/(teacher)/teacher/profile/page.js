@@ -8,7 +8,7 @@ import ProfileHeader from '@/components/profile/ProfileHeader';
 
 export const metadata = { title: 'Profile' };
 
-export default async function TeacherProfile() {
+export default async function TeacherProfile({ searchParams }) {
   const { db, user, profile } = await getSessionUser();
   const [{ data: tp }, { data: base }, { data: allSubjects }, { data: mine }, { data: quals }, { data: docs }, { data: u }] = await Promise.all([
     db.from('teacher_profiles').select('*').eq('id', user.id).maybeSingle(),
@@ -23,6 +23,12 @@ export default async function TeacherProfile() {
   const subjectList = allSubjects || (await db.from('subjects').select('id,name').order('name')).data || [];
   return (
     <div className="max-w-3xl space-y-8">
+      {searchParams?.welcome && (
+        <div className="rounded-xl bg-teal-100 p-5 text-sm">
+          <p className="text-base font-bold">Welcome to Hutors! Let’s set up your profile.</p>
+          <p className="mt-1">Add a short bio, your price and the subjects you teach below. <b>Students cannot find or book you until you do.</b> Then add your photo and documents to get verified.</p>
+        </div>
+      )}
       <h1 className="text-3xl font-extrabold">Your teaching profile</h1>
       <ProfileHeader userId={user.id} name={profile?.full_name} url={profile?.avatar_url} />
       <VerificationPanel userId={user.id} status={tp?.verification} docs={docs || []} questions={questions || []} />

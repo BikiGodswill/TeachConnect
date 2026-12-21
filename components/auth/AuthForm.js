@@ -34,7 +34,7 @@ export default function AuthForm({ mode }) {
       if (isSignup) {
         const { data, error } = await supabase.auth.signUp({
           email, password,
-          options: { data: { full_name: String(f.get('full_name')).trim(), role }, emailRedirectTo: `${location.origin}/auth/callback` },
+          options: { data: { full_name: String(f.get('full_name')).trim(), role }, emailRedirectTo: `${location.origin}/auth/callback${role === 'TEACHER' ? `?next=${encodeURIComponent('/teacher/profile?welcome=1')}` : ''}` },
         });
         if (error) throw error;
         if (!data.session) { toast.success('Check your email to confirm your account.'); return; }
@@ -42,7 +42,7 @@ export default function AuthForm({ mode }) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
-      const next = params.get('next');
+      const next = isSignup && role === 'TEACHER' ? '/teacher/profile?welcome=1' : params.get('next');   // new teachers go straight to their profile
       // only same-site relative redirects (blocks open-redirect via ?next=//evil.com)
       router.replace(next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard');
       router.refresh();
@@ -53,7 +53,7 @@ export default function AuthForm({ mode }) {
 
   async function google() {
     setBusy(true);
-    const next = params.get('next');
+    const next = isSignup && role === 'TEACHER' ? '/teacher/profile?welcome=1' : params.get('next');
     const q = new URLSearchParams();
     if (isSignup) q.set('role', role);
     if (next && next.startsWith('/') && !next.startsWith('//')) q.set('next', next);

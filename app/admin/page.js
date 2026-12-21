@@ -10,7 +10,11 @@ export default async function AdminHome() {
   if (profile?.role !== 'ADMIN') redirect('/');
   const { data } = await db.rpc('admin_overview');
   const o = data?.[0] || {};
+  const { data: ts } = await db.rpc('admin_list_teachers');
+  const teachers = ts || [];
   const cards = [
+    ['Teachers signed up', teachers.length, '/admin/teachers', 'bg-teal-100'],
+    ['Teachers with unfinished profile', teachers.filter((t) => !t.ready).length, '/admin/teachers?filter=incomplete', 'bg-brandyellow-100'],
     ['Pending verifications', o.pending_verifications ?? 0, '/admin/verification', 'bg-lavender-100'],
     ['Open disputes', o.open_disputes ?? 0, '/admin/disputes', 'bg-peach-100'],
     ['Pending withdrawals', o.pending_withdrawals ?? 0, '/admin/withdrawals', 'bg-brandyellow-100'],
