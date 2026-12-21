@@ -1,5 +1,6 @@
 import { createPublicClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/seo';
+import { GUIDED_SLUGS } from '@/lib/subject-guides';
 import { RESOURCES, PUBLISHED } from '@/lib/resources';
 import { CURATED, PRIORITY_COUNTRY, INDEX_EMPTY_PRIORITY_CITIES, countrySlug, cityNameOf } from '@/lib/locations';
 
@@ -52,6 +53,7 @@ export default async function sitemap() {
 
     countries.forEach((c) => add(`/tutors/${c}`, c === PRIORITY_COUNTRY ? 0.9 : 0.8));
     cities.forEach((c) => add(`/tutors/${c}`, 0.8));
+    GUIDED_SLUGS.forEach((g) => { if (slugOf.size === 0 || [...slugOf.values()].includes(g)) subjectsWith.add(g); }); // guide pages are indexable without tutors
     subjectsWith.forEach((s) => add(`/subjects/${s}`, 0.8));
     subjectCountry.forEach((s) => add(`/subjects/${s}`, 0.7));
     subjectCity.forEach((s) => add(`/subjects/${s}`, 0.7));

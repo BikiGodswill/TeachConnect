@@ -6,7 +6,7 @@ export default function robots() {
     rules: [{
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/admin', '/student', '/parent', '/teacher/', '/school/', '/dashboard', '/classroom', '/lesson', '/payments', '/auth/', '/login', '/signup', '/forgot-password', '/reset-password'],
+      disallow: ['/api/', '/search', '/admin', '/student', '/parent', '/teacher/', '/school/', '/dashboard', '/classroom', '/lesson', '/payments', '/auth/', '/login', '/signup', '/forgot-password', '/reset-password'],
     }],
     sitemap: `${SITE}/sitemap.xml`,
     host: SITE,

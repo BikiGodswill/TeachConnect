@@ -4,6 +4,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import TeacherCard from '@/components/teachers/TeacherCard';
 import FilterSidebar from '@/components/teachers/FilterSidebar';
 import Reveal from '@/components/ui/Reveal';
+import SearchBox from '@/components/search/SearchBox';
 import { searchTeachers, getSubjectsWithCounts, getCities } from '@/services/teachers';
 
 export const metadata = {
@@ -25,7 +26,8 @@ export default async function TeachersPage({ searchParams }) {
       <main className="bg-gradient-to-b from-sky-50 to-white">
         <div className="mx-auto max-w-7xl px-5 py-10">
           <h1 className="text-3xl font-extrabold md:text-4xl">Find a <span className="gradient-text">Teacher</span> for any level</h1>
-          {!error && <p className="mt-2 text-ink-600">{total} teacher{total === 1 ? '' : 's'} match your search.</p>}
+          <SearchBox className="mt-4 max-w-xl" />
+          {!error && <p className="mt-3 text-ink-600">{total} teacher{total === 1 ? '' : 's'} match your search{f.q ? ` for “${String(f.q).slice(0, 60)}”` : ''}.</p>}
           {cities.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
               <span className="font-semibold text-ink-600">Browse by city:</span>

@@ -8,8 +8,8 @@ import { RESOURCES } from '@/lib/resources';
 export const revalidate = 300;
 
 export const metadata = {
-  title: 'Find a Tutor Online & Near You',
-  description: 'Find trusted private tutors online or in person. Compare verified tutors for maths, physics, chemistry, English, computer science and more, then book lessons on Hutors.',
+  title: 'Online Tutors & Private Tutors: Find a Tutor Near You',
+  description: 'Find online tutors and private tutors, or a home tutor near you. Compare verified tutors for maths, physics, chemistry, English, computer science and more, then book lessons on Hutors.',
   alternates: { canonical: '/tutors' },
   openGraph: { title: 'Find a Tutor Online & Near You | Hutors', type: 'website' },
 };

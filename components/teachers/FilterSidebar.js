@@ -6,6 +6,7 @@ export default function FilterSidebar({ subjects = [], values = {} }) {
   const label = 'block text-xs font-bold text-ink-600';
   return (
     <form method="GET" action="/teachers" className="h-fit space-y-5 glass rounded-xl p-6 lg:sticky lg:top-28">
+      {values.q ? <input type="hidden" name="q" value={values.q} /> : null}
       <h2 className="text-lg font-bold">Filters</h2>
       <label className={label}>Level
         <select name="level" defaultValue={values.level || ''} className={field}>

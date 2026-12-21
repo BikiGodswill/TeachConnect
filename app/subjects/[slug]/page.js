@@ -7,6 +7,7 @@ import { countrySlug, countryName } from '@/lib/locations';
 import { aliasesFor } from '@/lib/search';
 import { resourcesForSubject } from '@/lib/resources';
 import { placeFaq } from '@/lib/place-faq';
+import { guideFor } from '@/lib/subject-guides';
 
 export const revalidate = 300;
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }) {
     alternates: { canonical: `/subjects/${subject.slug}` },
     openGraph: { title: `Online ${subject.name} Tutors | Hutors`, type: 'website' },
     // With no tutors there is nothing useful to show in search results: kept out until the first tutor lists this subject.
-    robots: total > 0 ? { index: true, follow: true } : { index: false, follow: true },
+    // A subject with our own study guide helps on its own, so it can be indexed before the first tutor joins; others wait for a tutor.
+    robots: total > 0 || guideFor(subject.slug) ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 
@@ -41,13 +43,15 @@ export default async function SubjectPage({ params }) {
   const countries = idx.countries.filter((c) => present.has(c.slug));
   const alt = aliasesFor(subject.name);
   const range = priceRange(tutors);
-  const intro = [`${total} ${total === 1 ? 'tutor teaches' : 'tutors teach'} ${subject.name}${alt.length ? ` (also searched as ${alt.join(', ')})` : ''} on Hutors, online and in person.${range ? ` Lessons start from ${money(range.min)} per hour.` : ''} Compare reviews and prices, then book a lesson.`];
+  const guide = guideFor(subject.slug);
+  const intro = total === 0 ? [`Hutors supports ${subject.name} lessons for ${guide ? 'school, college and university learners' : 'every level'}, online and in person. No ${subject.name} tutor is listed yet; send a tutor request and we will look for one and contact you.`] : [`${total} ${total === 1 ? 'tutor teaches' : 'tutors teach'} ${subject.name}${alt.length ? ` (also searched as ${alt.join(', ')})` : ''} on Hutors, online and in person.${range ? ` Lessons start from ${money(range.min)} per hour.` : ''} Compare reviews and prices, then book a lesson.`];
   return (
     <LocationLayout
       crumbs={[['Home', '/'], ['Subjects', '/subjects'], [subject.name, `/subjects/${subject.slug}`]]}
       h1={`Online ${subject.name}`} accent="tutors"
       intro={intro}
       groups={[{ title: `${subject.name} tutors by country`, items: countries.map((c) => ({ label: `${subject.name} tutors in ${countryName(c.slug, c.name)}`, href: `/subjects/${subject.slug}/${c.slug}` })) }]}
+      sections={guide ? [{ title: `What ${subject.name} lessons cover`, body: [guide.covers] }, ...guide.sections.map(([title, body]) => ({ title, body }))] : []}
       tutors={tutors} total={total} seeAllHref={`/teachers?subject=${encodeURIComponent(subject.name)}`}
       emptyText={`No ${subject.name} tutors yet`}
       faq={placeFaq({ subject: subject.name, tutors, total })}
