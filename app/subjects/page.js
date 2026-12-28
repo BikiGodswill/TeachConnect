@@ -21,7 +21,7 @@ export default async function Page() {
           <div className="mt-6 flex flex-wrap gap-2">{LEVELS.map((l) => <Link key={l.id} href={`/teachers?level=${l.id}`} className="glass lift rounded-full px-4 py-1.5 text-xs font-semibold">{l.label}</Link>)}</div>
           <div className="mt-10 flex flex-wrap gap-2">
             {subjects.map((s) => (
-              <Link key={s.id} href={`/subjects/${s.slug}`} className="glass lift rounded-full px-4 py-2 text-sm font-semibold">
+              <Link key={s.id} href={`/tutors/${s.slug}`} className="glass lift rounded-full px-4 py-2 text-sm font-semibold">
                 {s.name}{s.teacherCount > 0 && <span className="ml-2 text-xs font-normal text-ink-600">{s.teacherCount}</span>}
               </Link>
             ))}

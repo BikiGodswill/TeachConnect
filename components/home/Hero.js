@@ -18,16 +18,16 @@ export default function Hero({ stats }) {
             <HiAcademicCap className="text-teal-500" /> For every learner, every level
           </span>
           <h1 className="mt-6 text-5xl font-extrabold leading-[1.05] md:text-6xl">
-            Find Trusted Tutors<br />
-            <span className="gradient-text relative inline-block squiggle">Online &amp; Near You.</span>
+            Find the Right Tutor.<br />
+            <span className="gradient-text relative inline-block squiggle">Learn With Confidence.</span>
           </h1>
           <p className="mt-8 max-w-lg text-lg text-ink-600">
-            Hutors is a tutoring platform: compare verified online tutors and private home tutors for maths, physics, chemistry, English, computer science and more. Book and pay securely.
+            Hutors is a tutoring platform where students and parents find verified tutors online and near them, in Cameroon and beyond: maths, physics, chemistry, English, computer science and more. Compare, book and pay securely.
           </p>
           <SearchBox className="mt-8 max-w-lg" />
           <div className="mt-6 flex flex-wrap gap-4">
-            <Link href="/teachers" className="btn-teal px-8">Find a Teacher</Link>
-            <Link href="/request-tutor" className="btn-ghost px-8">Request a Tutor</Link>
+            <Link href="/teachers" className="btn-teal px-8">Find a Tutor</Link>
+            <Link href="/become-a-tutor" className="btn-ghost px-8">Become a Tutor</Link>
           </div>
         </motion.div>
 

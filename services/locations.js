@@ -36,11 +36,12 @@ export async function getLocationIndex() {
 export const countryExists = (c) => !!c && (c.slug === PRIORITY_COUNTRY || c.count > 0);
 
 // Tutors for a place and/or subject. Returns up to `limit` cards and the real total.
-export async function loadTutors({ country, variants, subjectName, limit = 48 }) {
+export async function loadTutors({ country, variants, subjectName, online = false, limit = 48 }) {
   const db = createPublicClient();
   let q = db.from('teacher_cards').select('*');
   if (variants?.length) q = q.in('city', variants);
   if (subjectName) q = q.contains('subjects', [subjectName]);
+  if (online) q = q.eq('offers_online', true);
   const { data } = await q.order('is_verified', { ascending: false }).order('rating_avg', { ascending: false }).limit(500);
   const all = (data || []).map((t) => ({ ...t, country: t.country || 'Cameroon' })).filter((t) => !country || countrySlug(t.country) === country);
   return { tutors: all.slice(0, limit), total: all.length };

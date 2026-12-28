@@ -46,7 +46,7 @@ export default function SearchBox({ className = '', placeholder = 'Search a subj
       {open && has && (
         <div className="absolute left-0 right-0 z-50 mt-2 max-h-80 overflow-auto rounded-xl bg-white p-2 text-left shadow-float ring-1 ring-black/5">
           {res.subjects.length > 0 && <p className="px-3 pt-1 text-[11px] font-bold uppercase tracking-wide text-ink-400">Subjects</p>}
-          {res.subjects.map((s) => <Link key={s.slug} href={`/subjects/${s.slug}`} onClick={() => setOpen(false)} className={item}>{s.name} tutors</Link>)}
+          {res.subjects.map((s) => <Link key={s.slug} href={`/tutors/${s.slug}`} onClick={() => setOpen(false)} className={item}>{s.name} tutors</Link>)}
           {res.cities.length > 0 && <p className="px-3 pt-2 text-[11px] font-bold uppercase tracking-wide text-ink-400">Cities</p>}
           {res.cities.map((c) => <Link key={c.slug} href={`/teachers/in/${c.slug}`} onClick={() => setOpen(false)} className={item}>Tutors in {c.name}</Link>)}
           {res.tutors.length > 0 && <p className="px-3 pt-2 text-[11px] font-bold uppercase tracking-wide text-ink-400">Tutors</p>}

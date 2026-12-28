@@ -7,11 +7,17 @@ import Reveal from '@/components/ui/Reveal';
 import SearchBox from '@/components/search/SearchBox';
 import { searchTeachers, getSubjectsWithCounts, getCities } from '@/services/teachers';
 
-export const metadata = {
-  title: 'Find teachers and private tutors',
-  description: 'Search verified teachers and private tutors by subject, level, city and price. Compare reviews and book online or in person on Hutors.',
-  alternates: { canonical: '/teachers' },
-};
+// The plain list is indexable. Any filter, sort, search or page parameter makes a near-duplicate of it, so those versions are
+// noindex and point to the plain page as the canonical address. Crawlers can still follow their links to tutor profiles.
+export function generateMetadata({ searchParams }) {
+  const filtered = Object.keys(searchParams || {}).length > 0;
+  return {
+    title: 'Find teachers and private tutors',
+    description: 'Search verified teachers and private tutors by subject, level, city and price. Compare reviews and book online or in person on Hutors.',
+    alternates: { canonical: '/teachers' },
+    robots: filtered ? { index: false, follow: true } : { index: true, follow: true },
+  };
+}
 
 export default async function TeachersPage({ searchParams }) {
   const f = searchParams || {};

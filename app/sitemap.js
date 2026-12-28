@@ -1,7 +1,8 @@
 import { createPublicClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/seo';
+import { tutorsPath, subjectPath } from '@/lib/paths';
 import { GUIDED_SLUGS } from '@/lib/subject-guides';
-import { RESOURCES, PUBLISHED } from '@/lib/resources';
+import { RESOURCES, UPDATED } from '@/lib/resources';
 import { CURATED, PRIORITY_COUNTRY, INDEX_EMPTY_PRIORITY_CITIES, countrySlug, cityNameOf } from '@/lib/locations';
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://hutors.com').replace(/\/$/, '');
@@ -13,10 +14,10 @@ export default async function sitemap() {
   const now = new Date();
   const u = (path, priority, lastModified = now) => ({ url: `${SITE}${path}`, lastModified, priority });
   const pages = [
-    ['', 1], ['/tutors', 0.9], ['/teachers', 0.9], ['/subjects', 0.8], ['/resources', 0.7], ['/become-a-teacher', 0.7], ['/request-tutor', 0.7], ['/faq', 0.6],
+    ['', 1], ['/tutors', 0.9], ['/teachers', 0.9], ['/online-tutors', 0.9], ['/subjects', 0.5], ['/blog', 0.7], ['/become-a-tutor', 0.7], ['/teach-online', 0.6], ['/request-tutor', 0.7], ['/faq', 0.6],
     ['/courses', 0.6], ['/jobs', 0.5], ['/become-a-school', 0.5], ['/about', 0.4], ['/help', 0.4], ['/safety', 0.3], ['/contact', 0.3], ['/terms', 0.2], ['/privacy', 0.2],
   ].map(([p, pr]) => u(p, pr));
-  const out = [...pages, ...RESOURCES.map((r) => u(`/resources/${r.slug}`, 0.6, new Date(PUBLISHED)))];
+  const out = [...pages, ...RESOURCES.map((r) => u(`/blog/${r.slug}`, 0.6, new Date(UPDATED)))];
 
   const seen = new Set(out.map((x) => x.url));
   const add = (path, priority) => { const url = `${SITE}${path}`; if (!seen.has(url)) { seen.add(url); out.push(u(path, priority)); } };
@@ -51,12 +52,12 @@ export default async function sitemap() {
     }
     if (INDEX_EMPTY_PRIORITY_CITIES) for (const city of Object.keys(CURATED[PRIORITY_COUNTRY]?.cities || {})) cities.add(`${PRIORITY_COUNTRY}/${city}`);
 
-    countries.forEach((c) => add(`/tutors/${c}`, c === PRIORITY_COUNTRY ? 0.9 : 0.8));
-    cities.forEach((c) => add(`/tutors/${c}`, 0.8));
+    countries.forEach((c) => add(tutorsPath(c), c === PRIORITY_COUNTRY ? 0.9 : 0.8));
+    cities.forEach((c) => { const [co, ci] = c.split('/'); add(tutorsPath(co, ci), 0.8); });
     GUIDED_SLUGS.forEach((g) => { if (slugOf.size === 0 || [...slugOf.values()].includes(g)) subjectsWith.add(g); }); // guide pages are indexable without tutors
-    subjectsWith.forEach((s) => add(`/subjects/${s}`, 0.8));
-    subjectCountry.forEach((s) => add(`/subjects/${s}`, 0.7));
-    subjectCity.forEach((s) => add(`/subjects/${s}`, 0.7));
+    subjectsWith.forEach((s) => add(subjectPath(s), 0.8));
+    subjectCountry.forEach((s) => { const [sl, co] = s.split('/'); add(subjectPath(sl, co), 0.7); });
+    subjectCity.forEach((s) => { const [sl, co, ci] = s.split('/'); add(subjectPath(sl, co, ci), 0.7); });
   } catch { /* the fixed pages are still listed if the database is unreachable */ }
 
   return out;

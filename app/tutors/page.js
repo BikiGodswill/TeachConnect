@@ -29,7 +29,7 @@ export default async function TutorsHub() {
       ]}
       showSearch
       groups={[
-        { title: 'Online tutors by subject', items: shown.map((s) => ({ label: `${s.name} tutors`, href: `/subjects/${s.slug}` })) },
+        { title: 'Online tutors by subject', items: shown.map((s) => ({ label: `${s.name} tutors`, href: `/tutors/${s.slug}` })) },
         { title: 'Tutors by country', items: countries.map((c) => ({ label: `Tutors in ${c.name}`, href: `/tutors/${c.slug}` })) },
       ]}
       tutors={top} total={top.length} seeAllHref="/teachers" seeAllLabel="Filter and compare all tutors"
@@ -39,7 +39,7 @@ export default async function TutorsHub() {
         'Lessons can be online in the built-in classroom or in person. If you cannot find the right tutor, send a tutor request and we will help you find one.',
       ] }]}
       faq={FAQS.slice(0, 6)}
-      related={[{ title: 'Learning resources', items: RESOURCES.filter((r) => r.scope === 'global').map((r) => ({ label: r.title, href: `/resources/${r.slug}` })) }]}
+      related={[{ title: 'Learning resources', items: RESOURCES.filter((r) => r.scope === 'global').map((r) => ({ label: r.title, href: `/blog/${r.slug}` })) }]}
       schema={[serviceLd({ name: 'Online and in-person tutoring', path: '/tutors', description: 'Find and book verified private tutors online or in person.' })]}
     />
   );

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 // Plain crawlable links from the home page into the global and Cameroon tutor pages.
-const GLOBAL = [['Online Mathematics tutors', '/subjects/mathematics'], ['Online Physics tutors', '/subjects/physics'], ['Online Chemistry tutors', '/subjects/chemistry'], ['Online English tutors', '/subjects/english'], ['Online Computer Science tutors', '/subjects/computer-science'], ['All online tutors', '/tutors']];
+const GLOBAL = [['Online Mathematics tutors', '/tutors/mathematics'], ['Online Physics tutors', '/tutors/physics'], ['Online Chemistry tutors', '/tutors/chemistry'], ['Online English tutors', '/tutors/english'], ['Online Computer Science tutors', '/tutors/computer-science'], ['All online tutors', '/tutors']];
 const CAMEROON = [['Tutors in Cameroon', '/tutors/cameroon'], ['Home tutors in Buea', '/tutors/cameroon/buea'], ['Home tutors in Douala', '/tutors/cameroon/douala'], ['Home tutors in Yaoundé', '/tutors/cameroon/yaounde'], ['Home tutors in Kumba', '/tutors/cameroon/kumba'], ['Home tutors in Limbe', '/tutors/cameroon/limbe']];
 
 function Group({ title, items }) {
@@ -20,7 +20,7 @@ export default function ExploreTutors() {
     <section className="px-5 py-14">
       <div className="mx-auto max-w-7xl">
         <h2 className="text-2xl font-extrabold md:text-3xl">Find a tutor online or near you</h2>
-        <p className="mt-2 max-w-2xl text-ink-600">Learn online with a tutor from anywhere, or book a home tutor in Cameroon. Read our <Link href="/resources" className="underline">tutoring guides</Link> if you are not sure where to start.</p>
+        <p className="mt-2 max-w-2xl text-ink-600">Learn online with a tutor from anywhere, or book a home tutor in Cameroon. Read our <Link href="/blog" className="underline">tutoring guides</Link> if you are not sure where to start.</p>
         <div className="mt-6 grid gap-8 md:grid-cols-2">
           <Group title="Online tutors, any country" items={GLOBAL} />
           <Group title="Home and online tutors in Cameroon" items={CAMEROON} />

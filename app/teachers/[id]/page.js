@@ -30,6 +30,8 @@ export async function generateMetadata({ params }) {
   return {
     title, description,
     alternates: { canonical: `/teachers/${params.id}` },
+    // Profiles are only listed once complete (bio, price, subject). A profile with neither photo nor headline is still too thin to index.
+    robots: data.avatar_url || data.headline ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { title: `${title} | Hutors`, description, type: 'profile', ...(data.avatar_url ? { images: [data.avatar_url] } : {}) },
   };
 }
