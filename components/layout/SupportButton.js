@@ -17,11 +17,7 @@ export default function SupportButton() {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={
-          group
-            ? "Join the Hutors WhatsApp group"
-            : "Contact support on WhatsApp"
-        }
+        aria-label={group ? "Contact support" : "Contact support"}
         className="group relative flex h-14 items-center gap-2.5 rounded-full bg-[#25D366] pl-4 pr-5 text-white shadow-neon transition duration-300 hover:-translate-y-1 hover:scale-105 active:scale-95"
       >
         <span
