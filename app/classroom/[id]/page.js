@@ -45,7 +45,7 @@ export default async function ClassroomPage({ params, searchParams }) {
   }
 
   return (
-    <Classroom room={room} me={{ id: user.id, name: profile?.full_name || 'Guest' }} peerName={isTeacher ? b.student_name : b.teacher_name}
+    <Classroom bookingId={b.id} teacherId={b.teacher_id} room={room} me={{ id: user.id, name: profile?.full_name || 'Guest' }} peerName={isTeacher ? b.student_name : b.teacher_name}
       subject={b.subject_name} minutes={b.duration_minutes} back={back} isTeacher={isTeacher} />
   );
 }

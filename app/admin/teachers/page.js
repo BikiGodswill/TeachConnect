@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getSessionUser } from '@/lib/supabase/auth-server';
 import { fmtDateTime } from '@/lib/format';
+import TeacherEmailPanel from '@/components/admin/TeacherEmailPanel';
 
 export const metadata = { title: 'Teachers — Admin' };
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,7 @@ export default async function AdminTeachers({ searchParams }) {
           <input name="q" defaultValue={searchParams?.q || ''} placeholder="Search name, e-mail, phone" className="input h-9 w-64 text-sm" />
         </form>
       </div>
+      <TeacherEmailPanel recipients={all.filter((t) => !t.ready && t.is_active && t.email).map((t) => ({ id: t.id, name: t.full_name, email: t.email }))} />
       {rows.length ? (
         <div className="overflow-x-auto">
           <table className="card w-full text-left text-sm">
